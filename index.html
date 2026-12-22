@@ -1,0 +1,3223 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SINEKALA | Pesan Tiket Bioskop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #09090B;
+      --bg-surface: #141417;
+      --bg-surface-2: #1C1C21;
+      --bg-surface-3: #24242B;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --accent-red: #E53B30;
+      --accent-red-hover: #F04B40;
+      --accent-red-soft: rgba(229, 59, 48, 0.14);
+      --accent-gold: #EBB328;
+      --accent-gold-soft: rgba(235, 179, 40, 0.16);
+      --text-primary: #F5F3EF;
+      --text-secondary: #A6A39D;
+      --text-dim: #706E6A;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-sans: 'Hanken Grotesk', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(ellipse 68% 48% at 0% 0%, rgba(120, 18, 16, 0.34), transparent 68%),
+        radial-gradient(ellipse 40% 30% at 96% 18%, rgba(120, 18, 16, 0.12), transparent 60%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Film grain 35mm overlay */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-obsidian); }
+    ::-webkit-scrollbar-thumb { background: #2D2D35; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #42424E; }
+
+    /* Focus visible */
+    :focus-visible {
+      outline: 2px solid var(--accent-red);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .font-display { font-family: var(--font-display); }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 14px 0;
+      transition: background-color 0.25s ease, backdrop-filter 0.25s ease, border-color 0.25s ease;
+      border-bottom: 1px solid transparent;
+    }
+    .site-header.scrolled {
+      background-color: rgba(9, 9, 11, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom-color: var(--border-hairline);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { color: var(--text-primary); }
+    .nav-btn.active {
+      background: var(--accent-red);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      min-width: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-2);
+    }
+    .ticket-count-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-red);
+      color: #FFF;
+    }
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    /* Account popover */
+    .account-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 240px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      z-index: 120;
+      display: none;
+    }
+    .account-popover.open { display: block; animation: viewEnter 0.18s ease; }
+
+    /* Mobile drawer */
+    .mobile-nav-drawer {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      gap: 6px;
+      flex-direction: column;
+    }
+    .mobile-nav-drawer.open { display: flex; }
+
+    /* Main view container & transition */
+    main {
+      padding: 18px 0 64px;
+      min-height: calc(100vh - 180px);
+    }
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: viewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Surfaces & Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+    }
+    .card-nested {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--accent-red);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-red-hover);
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: var(--bg-surface-2);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-surface-3);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-hairline);
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .btn-sm { padding: 8px 14px; font-size: 13px; }
+    .btn-full { width: 100%; }
+    .btn-pill { border-radius: 999px; }
+
+    /* Badges & Chips */
+    .badge-imdb {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--accent-gold);
+      color: #111111;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+    .badge-age {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge-paid {
+      background: rgba(52, 211, 153, 0.14);
+      color: #6EE7B7;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+    .badge-done {
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .filter-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .filter-chip:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .filter-chip.active {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #FFFFFF;
+    }
+
+    /* Sub-header bar */
+    .sub-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .sub-header-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .date-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .divider-pipe {
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+    .city-select {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 30px 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23A6A39D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 380px;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 9px 16px 9px 38px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      transition: border-color 0.2s ease;
+    }
+    .search-input::placeholder { color: var(--text-dim); }
+    .search-input:focus { outline: none; border-color: var(--accent-red); }
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      z-index: 90;
+      display: none;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .search-dropdown.open { display: block; }
+    .search-result-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+    .search-result-item:hover { background: var(--bg-surface-2); }
+
+    /* Hero Spotlight */
+    .hero-banner {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      aspect-ratio: 16 / 6.2;
+      min-height: 300px;
+      background: #100808;
+      margin-bottom: 16px;
+    }
+    .hero-artwork {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(9,9,11,0.72) 0%, rgba(9,9,11,0.18) 55%, rgba(9,9,11,0.68) 100%),
+                  linear-gradient(180deg, rgba(9,9,11,0.15) 0%, rgba(9,9,11,0.85) 100%);
+      pointer-events: none;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hero-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      background: rgba(9, 9, 11, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-bookmark-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: rgba(9, 9, 11, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+    .hero-bookmark-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .hero-bookmark-btn.saved {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #FFF;
+    }
+    .hero-bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero-title-block h1 {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 6vw, 72px);
+      font-weight: 800;
+      line-height: 0.94;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      text-shadow: 0 8px 32px rgba(0,0,0,0.65);
+    }
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-nav-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: rgba(9, 9, 11, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .hero-nav-arrow:hover { background: rgba(255, 255, 255, 0.16); }
+    .hero-slides-bars {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .slide-bar {
+      width: 36px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.25s ease;
+    }
+    .slide-bar.active {
+      width: 60px;
+      background: var(--accent-red);
+    }
+
+    /* Two-column split cards below hero */
+    .split-featured {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-bottom: 42px;
+    }
+    .featured-info-card {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .featured-book-card {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .promo-note {
+      font-size: 13px;
+      color: #F28B82;
+      font-weight: 500;
+      padding: 8px 12px;
+      background: var(--accent-red-soft);
+      border: 1px solid rgba(229, 59, 48, 0.22);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+    .section-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-red);
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .section-link:hover { color: var(--accent-red-hover); }
+
+    /* Movie Grid & Cards */
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .movie-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .movie-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: transform 0.24s ease, border-color 0.24s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+    }
+    .poster-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      overflow: hidden;
+      background: #111114;
+      cursor: pointer;
+    }
+    .poster-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .poster-badge-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+    }
+    .poster-badge-right {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+    }
+    .poster-hover-action {
+      position: absolute;
+      inset: auto 12px 12px 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.22s ease;
+      z-index: 3;
+    }
+    .movie-card:hover .poster-hover-action {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .movie-card-body {
+      padding: 15px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .movie-card-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .movie-card-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Editorial Cinema Banner */
+    .editorial-cinema {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: #0D0505;
+      margin-top: 48px;
+      min-height: 290px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .editorial-cinema-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .editorial-cinema-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 36px 36px 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .editorial-giant-word {
+      font-family: var(--font-display);
+      font-size: clamp(68px, 12vw, 148px);
+      font-weight: 800;
+      line-height: 0.8;
+      letter-spacing: 0.02em;
+      color: #D9C3B0;
+      opacity: 0.92;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding: 12px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-hairline);
+    }
+    .step-item.active { color: var(--text-primary); }
+    .step-item.active .step-num {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #FFF;
+    }
+    .step-item.completed { color: var(--text-secondary); }
+    .step-item.completed .step-num {
+      background: var(--accent-gold-soft);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+    .step-sep { color: var(--text-dim); font-size: 12px; }
+
+    /* Date Strip */
+    .date-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 22px;
+    }
+    .date-pill {
+      min-width: 90px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.18s ease;
+    }
+    .date-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .date-pill.active {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #FFFFFF;
+    }
+    .date-pill .day { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .date-pill .num { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.05; }
+    .date-pill .mon { font-size: 11px; opacity: 0.85; }
+
+    /* Showtime pills */
+    .time-pill {
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .time-pill:hover:not(:disabled) {
+      border-color: var(--accent-red);
+      background: var(--accent-red-soft);
+      color: #FFFFFF;
+    }
+    .time-pill:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* Seat Selection Layout */
+    .booking-grid {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 24px;
+      align-items: start;
+    }
+    .sticky-summary {
+      position: sticky;
+      top: 86px;
+      padding: 20px;
+    }
+    .screen-arc-wrap {
+      text-align: center;
+      margin: 12px auto 30px;
+      max-width: 620px;
+    }
+    .screen-arc {
+      height: 10px;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      border-top: 3px solid rgba(245, 243, 239, 0.85);
+      box-shadow: 0 -10px 30px rgba(235, 179, 40, 0.25);
+      margin-bottom: 8px;
+    }
+    .screen-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .seat-map-scroll {
+      overflow-x: auto;
+      padding: 8px 4px 18px;
+    }
+    .seat-matrix {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 560px;
+      align-items: center;
+    }
+    .seat-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .seat-row-label {
+      width: 22px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-align: center;
+    }
+    .seat-block {
+      display: flex;
+      gap: 6px;
+    }
+    .seat {
+      width: 34px;
+      height: 32px;
+      border-radius: 7px 7px 4px 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #2C2C34;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seat.premiere-seat {
+      width: 44px;
+      height: 38px;
+      border-radius: 10px 10px 5px 5px;
+    }
+    .seat:hover:not(.occupied):not(.selected) {
+      border-color: var(--accent-gold);
+      transform: translateY(-2px);
+      color: var(--text-primary);
+    }
+    .seat.selected {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #111111;
+    }
+    .seat.occupied {
+      background: #141418;
+      border-color: rgba(255, 255, 255, 0.06);
+      color: #3D3D46;
+      cursor: not-allowed;
+      background-image: linear-gradient(135deg, transparent 46%, rgba(255,255,255,0.08) 49%, rgba(255,255,255,0.08) 51%, transparent 54%);
+    }
+    .seat-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .legend-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+    }
+
+    /* Concession Cards */
+    .snack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .snack-card {
+      display: flex;
+      gap: 14px;
+      padding: 16px;
+      align-items: center;
+    }
+    .snack-art {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 4px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: var(--bg-surface-3);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .qty-btn:hover { background: var(--accent-red); }
+    .qty-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      transition: border-color 0.2s ease;
+    }
+    .form-input:focus { outline: none; border-color: var(--accent-red); }
+    .form-input.invalid { border-color: #F87171; }
+    .form-error {
+      font-size: 12px;
+      color: #F87171;
+      margin-top: 4px;
+      display: none;
+    }
+    .form-error.show { display: block; }
+
+    /* Payment method cards */
+    .payment-option {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+      margin-bottom: 10px;
+    }
+    .payment-option.active {
+      border-color: var(--accent-red);
+      background: rgba(229, 59, 48, 0.08);
+    }
+    .sub-method-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .sub-method-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-method-btn.active {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: var(--accent-gold-soft);
+    }
+
+    /* Perforated E-Ticket */
+    .ticket-stub {
+      max-width: 660px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+    }
+    .ticket-tear-line {
+      position: relative;
+      height: 1px;
+      border-top: 2px dotted rgba(255, 255, 255, 0.18);
+      margin: 0 24px;
+    }
+    .ticket-tear-line::before,
+    .ticket-tear-line::after {
+      content: '';
+      position: absolute;
+      top: -13px;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-strong);
+    }
+    .ticket-tear-line::before { left: -38px; }
+    .ticket-tear-line::after { right: -38px; }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; animation: viewEnter 0.2s ease; }
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-box.wide { max-width: 780px; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      animation: viewEnter 0.2s ease;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 36px 0 42px;
+      margin-top: 40px;
+      background: rgba(9, 9, 11, 0.6);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 1024px) {
+      .movie-grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .booking-grid { grid-template-columns: 1fr; }
+      .sticky-summary { position: static; }
+    }
+    @media (max-width: 768px) {
+      .nav-pill { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .split-featured { grid-template-columns: 1fr; }
+      .movie-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .snack-grid { grid-template-columns: 1fr; }
+      .hero-banner { aspect-ratio: auto; min-height: 330px; }
+      .hero-content { padding: 18px; }
+      .editorial-cinema-content { padding: 24px 20px; }
+    }
+    @media (max-width: 480px) {
+      .movie-grid, .movie-grid-4 { grid-template-columns: 1fr; }
+      .container { padding: 0 14px; }
+    }
+
+    /* Print Stylesheet for E-Ticket */
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .site-header, .site-footer, .film-grain, .no-print, .toast-container { display: none !important; }
+      .ticket-stub {
+        border: 2px solid #000 !important;
+        background: #FFF !important;
+        color: #000 !important;
+        max-width: 100% !important;
+      }
+      .ticket-tear-line::before, .ticket-tear-line::after { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container">
+      <div class="header-inner">
+        <button class="brand-wordmark" onclick="navigateTo('beranda')" aria-label="SINEKALA Beranda">
+          SINEKALA
+        </button>
+
+        <nav class="nav-pill" aria-label="Navigasi Utama">
+          <button class="nav-btn active" data-nav="beranda" onclick="navigateTo('beranda')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Beranda</span>
+          </button>
+          <button class="nav-btn" data-nav="film" onclick="navigateTo('film')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>
+            <span>Film</span>
+          </button>
+          <button class="nav-btn" data-nav="bioskop" onclick="navigateTo('bioskop')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Bioskop</span>
+          </button>
+          <button class="nav-btn" data-nav="pesanan" onclick="navigateTo('pesanan')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+            <span>Pesanan</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button class="icon-btn" onclick="toggleAccountPopover(event)" aria-label="Akun Anggota" id="accountBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="ticket-count-pill" id="headerOrderBadge">1</span>
+          </button>
+          <button class="icon-btn mobile-menu-btn" onclick="toggleMobileNav()" aria-label="Buka Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+
+          <div class="account-popover" id="accountPopover">
+            <div style="margin-bottom:12px;">
+              <div style="font-weight:700;font-size:15px;">Raka Pratama</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Anggota Sinekala</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;padding:8px 0;border-top:1px solid var(--border-hairline);border-bottom:1px solid var(--border-hairline);margin-bottom:12px;">
+              <span style="color:var(--text-secondary);">Daftar Tontonan</span>
+              <span class="font-mono" id="popoverWatchlistCount">0</span>
+            </div>
+            <button class="btn btn-secondary btn-sm btn-full" onclick="navigateTo('pesanan'); closeAccountPopover();">Lihat Pesanan Saya</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-nav-drawer" id="mobileNavDrawer">
+        <button class="nav-btn active" data-nav="beranda" onclick="navigateTo('beranda'); closeMobileNav();">Beranda</button>
+        <button class="nav-btn" data-nav="film" onclick="navigateTo('film'); closeMobileNav();">Film</button>
+        <button class="nav-btn" data-nav="bioskop" onclick="navigateTo('bioskop'); closeMobileNav();">Bioskop</button>
+        <button class="nav-btn" data-nav="pesanan" onclick="navigateTo('pesanan'); closeMobileNav();">Pesanan</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main SPA Mount -->
+  <main id="app" class="container"></main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:flex-start;">
+      <div>
+        <div class="brand-wordmark" style="font-size:26px;margin-bottom:8px;">SINEKALA</div>
+        <p style="font-size:13px;color:var(--text-secondary);max-width:340px;">
+          Pengalaman layar lebar pilihan dengan tata suara presisi dan kurasi film terbaik di berbagai kota Indonesia.
+        </p>
+      </div>
+      <div style="display:flex;gap:36px;flex-wrap:wrap;font-size:13px;">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-weight:700;color:var(--text-primary);">Navigasi</div>
+          <button class="section-link" style="color:var(--text-secondary);font-weight:400;" onclick="navigateTo('beranda')">Beranda</button>
+          <button class="section-link" style="color:var(--text-secondary);font-weight:400;" onclick="navigateTo('film')">Katalog Film</button>
+          <button class="section-link" style="color:var(--text-secondary);font-weight:400;" onclick="navigateTo('bioskop')">Lokasi Bioskop</button>
+          <button class="section-link" style="color:var(--text-secondary);font-weight:400;" onclick="navigateTo('pesanan')">Pesanan Saya</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;color:var(--text-secondary);">
+          <div style="font-weight:700;color:var(--text-primary);">Layanan</div>
+          <span>halo@sinekala.id</span>
+          <span>021 5088 2190</span>
+          <span>Living World Alam Sutera, Tangerang Selatan</span>
+        </div>
+      </div>
+    </div>
+    <div class="container" style="margin-top:28px;padding-top:18px;border-top:1px solid var(--border-hairline);font-size:12px;color:var(--text-dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <span>2026 SINEKALA. Hak cipta dilindungi.</span>
+      <span>Prototipe antarmuka pemesanan tiket bioskop</span>
+    </div>
+  </footer>
+
+  <!-- Modal Root -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ============================================================
+       DATA: MOVIES, CINEMAS, CONCESSIONS, DATES
+       ============================================================ */
+    const MOVIES = [
+      {
+        id: 'kota-hujan-terakhir',
+        title: 'Kota Hujan Terakhir',
+        status: 'now',
+        featured: true,
+        genres: ['Thriller', 'Drama'],
+        duration: '2j 18m',
+        durationMin: 138,
+        age: '17+',
+        imdb: 8.4,
+        rating: 4.8,
+        audience: '14rb penonton',
+        release: '12 Desember 2026',
+        director: 'Raka Pranata',
+        cast: 'Arga Mahendra, Larasati Putri, Rio Dewantara',
+        language: 'Indonesia',
+        synopsis: 'Seorang jurnalis investigasi kembali ke kota kelahirannya saat musim hujan terpanjang memutus akses jalan. Di balik arsip kepolisian tahun 1998, ia menemukan benang merah yang menghubungkan hilangnya seorang arsitek dengan bendungan tua di pinggir kota.',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'IMAX Laser'],
+        palette: { bg1: '#260808', bg2: '#0B0B0F', accent: '#E53B30', accent2: '#F59E0B', art: 'city' }
+      },
+      {
+        id: 'orbit-kosong',
+        title: 'Orbit Kosong',
+        status: 'now',
+        featured: true,
+        genres: ['Sci-Fi', 'Drama'],
+        duration: '2j 31m',
+        durationMin: 151,
+        age: '13+',
+        imdb: 8.6,
+        rating: 4.9,
+        audience: '21rb penonton',
+        release: '5 Desember 2026',
+        director: 'Nadia Kusuma',
+        cast: 'Sena Wijaya, Kirana Ayuning, Reza Rahadian',
+        language: 'Indonesia, Inggris',
+        synopsis: 'Misi pemeliharaan satelit terakhir kehilangan sinyal dari bumi selama empat belas jam. Dua insinyur muda di dalam kapsul orbital harus mengambil keputusan sunyi antara menyelamatkan data riset atau kembali dengan sisa bahan bakar terbatas.',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'IMAX Laser', 'Premiere Recliner'],
+        palette: { bg1: '#1E1306', bg2: '#07080D', accent: '#EBB328', accent2: '#D97706', art: 'orbit' }
+      },
+      {
+        id: 'malam-di-pelabuhan',
+        title: 'Malam di Pelabuhan',
+        status: 'now',
+        featured: true,
+        genres: ['Misteri', 'Thriller'],
+        duration: '1j 56m',
+        durationMin: 116,
+        age: '17+',
+        imdb: 8.1,
+        rating: 4.7,
+        audience: '9rb penonton',
+        release: '19 Desember 2026',
+        director: 'Dimas Arya',
+        cast: 'Tegar Saputra, Nadine Chandrawinata, Lukman Sardi',
+        language: 'Indonesia',
+        synopsis: 'Sebuah kapal kargo tanpa manifes bersandar di dermaga timur tepat tengah malam. Petugas jaga mercusuar menemukan rekaman suara dari ruang kemudi yang mengubah seluruh malam menjadi permainan teka teki berpacu dengan waktu.',
+        formats: ['Reguler 2D', 'Dolby Atmos'],
+        palette: { bg1: '#0A1E24', bg2: '#080B0E', accent: '#38BDF8', accent2: '#14B8A6', art: 'lighthouse' }
+      },
+      {
+        id: 'garis-merah',
+        title: 'Garis Merah',
+        status: 'now',
+        featured: false,
+        genres: ['Aksi', 'Thriller'],
+        duration: '2j 05m',
+        durationMin: 125,
+        age: '17+',
+        imdb: 7.9,
+        rating: 4.6,
+        audience: '11rb penonton',
+        release: '14 Desember 2026',
+        director: 'Bima Wicaksono',
+        cast: 'Damar Pradipta, Vanya Mariska, Mathias Muchus',
+        language: 'Indonesia',
+        synopsis: 'Kurir dokumen rahasia terjebak di gedung bertingkat yang terkunci total ketika listrik kota padam. Satu satunya jalan keluar menuntut ia melewati enam lantai pengawasan tanpa sekutu.',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'IMAX Laser'],
+        palette: { bg1: '#2A100A', bg2: '#0C0A09', accent: '#EA580C', accent2: '#EF4444', art: 'corridor' }
+      },
+      {
+        id: 'rumah-kayu-selatan',
+        title: 'Rumah Kayu Selatan',
+        status: 'now',
+        featured: false,
+        genres: ['Drama', 'Misteri'],
+        duration: '1j 48m',
+        durationMin: 108,
+        age: '13+',
+        imdb: 8.3,
+        rating: 4.8,
+        audience: '8rb penonton',
+        release: '10 Desember 2026',
+        director: 'Saraswati Dewi',
+        cast: 'Alya Rohali, Fajar Nugraha, Christine Hakim',
+        language: 'Indonesia',
+        synopsis: 'Tiga bersaudara berkumpul di rumah peristirahatan kakek mereka di lereng selatan untuk menjual tanah keluarga. Di balik loteng kayu yang lama terkunci, mereka menemukan surat yang belum pernah dikirim selama tiga dekade.',
+        formats: ['Reguler 2D', 'Premiere Recliner'],
+        palette: { bg1: '#1C1810', bg2: '#0B0B0A', accent: '#C2A878', accent2: '#6B705C', art: 'cabin' }
+      },
+      {
+        id: 'kertas-dan-api',
+        title: 'Kertas & Api',
+        status: 'now',
+        featured: false,
+        genres: ['Drama', 'Aksi'],
+        duration: '2j 12m',
+        durationMin: 132,
+        age: '13+',
+        imdb: 8.0,
+        rating: 4.7,
+        audience: '10rb penonton',
+        release: '16 Desember 2026',
+        director: 'Hendra Gunawan',
+        cast: 'Bagas Maulana, Clara Bernadeth, Donny Damara',
+        language: 'Indonesia',
+        synopsis: 'Di tengah perubahan industri percetakan kota, seorang pembuat buku senior berjuang mempertahankan arsip surat kabar independen terakhir sebelum bangunan bersejarah itu dibongkar.',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'Premiere Recliner'],
+        palette: { bg1: '#260E12', bg2: '#0C0809', accent: '#D9A441', accent2: '#B91C1C', art: 'vault' }
+      },
+      // Upcoming movies
+      {
+        id: 'jalur-tengah',
+        title: 'Jalur Tengah',
+        status: 'upcoming',
+        featured: false,
+        genres: ['Aksi', 'Thriller'],
+        duration: '2j 02m',
+        durationMin: 122,
+        age: '17+',
+        imdb: 0,
+        rating: 0,
+        audience: 'Segera',
+        release: '8 Januari 2027',
+        director: 'Gilang Ramadhan',
+        cast: 'Rendy Pandugo, Taskya Namya',
+        language: 'Indonesia',
+        synopsis: 'Kereta ekspres malam melintasi jalur pegunungan ketika sinyal kendali pusat terputus dan dua masinis harus menghentikan laju sebelum jembatan terakhir.',
+        formats: ['Reguler 2D', 'IMAX Laser'],
+        palette: { bg1: '#0F1C2A', bg2: '#090B0E', accent: '#60A5FA', accent2: '#C27848', art: 'corridor' }
+      },
+      {
+        id: 'laut-tanpa-dasar',
+        title: 'Laut Tanpa Dasar',
+        status: 'upcoming',
+        featured: false,
+        genres: ['Sci-Fi', 'Thriller'],
+        duration: '2j 15m',
+        durationMin: 135,
+        age: '13+',
+        imdb: 0,
+        rating: 0,
+        audience: 'Segera',
+        release: '22 Januari 2027',
+        director: 'Putri Marino',
+        cast: 'Oka Antara, Sheila Dara',
+        language: 'Indonesia',
+        synopsis: 'Ekspedisi penelitian palung laut terdalam menemukan struktur logam yang memancarkan frekuensi suara menyerupai nyanyian dari dasar samudra.',
+        formats: ['Dolby Atmos', 'IMAX Laser'],
+        palette: { bg1: '#071928', bg2: '#05080D', accent: '#22D3EE', accent2: '#1D4ED8', art: 'lighthouse' }
+      },
+      {
+        id: 'musim-kelima',
+        title: 'Musim Kelima',
+        status: 'upcoming',
+        featured: false,
+        genres: ['Drama'],
+        duration: '1j 52m',
+        durationMin: 112,
+        age: '13+',
+        imdb: 0,
+        rating: 0,
+        audience: 'Segera',
+        release: '5 Februari 2027',
+        director: 'Riri Riza',
+        cast: 'Adinia Wirasti, Chicco Jerikho',
+        language: 'Indonesia',
+        synopsis: 'Pertemuan tak terduga dua sahabat lama di sebuah kota pesisir menghidupkan kembali janji masa muda yang sempat tertunda sepuluh tahun.',
+        formats: ['Reguler 2D', 'Premiere Recliner'],
+        palette: { bg1: '#281018', bg2: '#0C080A', accent: '#E18A9A', accent2: '#9F1239', art: 'cabin' }
+      },
+      {
+        id: 'arsip-nomor-9',
+        title: 'Arsip Nomor 9',
+        status: 'upcoming',
+        featured: false,
+        genres: ['Misteri'],
+        duration: '2j 08m',
+        durationMin: 128,
+        age: '17+',
+        imdb: 0,
+        rating: 0,
+        audience: 'Segera',
+        release: '19 Februari 2027',
+        director: 'Joko Anwar',
+        cast: 'Marthino Lio, Asmara Abigail',
+        language: 'Indonesia',
+        synopsis: 'Pustakawan malam menemukan sembilan rol film seluloid tanpa label di ruang bawah tanah gedung kesenian yang belum pernah dibuka sejak 1974.',
+        formats: ['Reguler 2D', 'Dolby Atmos'],
+        palette: { bg1: '#18181B', bg2: '#09090B', accent: '#EBB328', accent2: '#71717A', art: 'vault' }
+      }
+    ];
+
+    const CINEMAS = [
+      {
+        id: 'lw-alsut',
+        city: 'Tangerang',
+        name: 'Living World Alam Sutera',
+        address: 'Jl. Alam Sutera Boulevard Kav. 21, Tangerang Selatan',
+        distance: '3,2 km',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'IMAX Laser', 'Premiere Recliner'],
+        facilities: ['Parkir Valet', 'Kafe Kinetik', 'Lounge Premiere', 'Akses Kursi Roda']
+      },
+      {
+        id: 'aeon-bsd',
+        city: 'Tangerang',
+        name: 'AEON Mall BSD City',
+        address: 'Jl. BSD Raya Utama, Pagedangan, Tangerang',
+        distance: '6,8 km',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'Premiere Recliner'],
+        facilities: ['Kafe Kinetik', 'Lounge Premiere', 'Akses Kursi Roda']
+      },
+      {
+        id: 'sms-serpong',
+        city: 'Tangerang',
+        name: 'Summarecon Mall Serpong',
+        address: 'Jl. Boulevard Raya Gading Serpong, Tangerang',
+        distance: '5,4 km',
+        formats: ['Reguler 2D', 'Dolby Atmos'],
+        facilities: ['Parkir Valet', 'Akses Kursi Roda']
+      },
+      {
+        id: 'grand-indonesia',
+        city: 'Jakarta',
+        name: 'Grand Indonesia',
+        address: 'Jl. M.H. Thamrin No. 1, Jakarta Pusat',
+        distance: '18,5 km',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'IMAX Laser', 'Premiere Recliner'],
+        facilities: ['Parkir Valet', 'Kafe Kinetik', 'Lounge Premiere', 'Akses Kursi Roda']
+      },
+      {
+        id: 'senayan-city',
+        city: 'Jakarta',
+        name: 'Senayan City',
+        address: 'Jl. Asia Afrika Lot 19, Jakarta Selatan',
+        distance: '16,2 km',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'Premiere Recliner'],
+        facilities: ['Parkir Valet', 'Lounge Premiere', 'Akses Kursi Roda']
+      },
+      {
+        id: 'pim',
+        city: 'Jakarta',
+        name: 'Pondok Indah Mall',
+        address: 'Jl. Metro Pondok Indah Kav. IV, Jakarta Selatan',
+        distance: '14,7 km',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'IMAX Laser'],
+        facilities: ['Kafe Kinetik', 'Akses Kursi Roda']
+      },
+      {
+        id: 'smb-bekasi',
+        city: 'Bekasi',
+        name: 'Summarecon Mall Bekasi',
+        address: 'Jl. Boulevard Ahmad Yani, Bekasi Utara',
+        distance: '29,4 km',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'Premiere Recliner'],
+        facilities: ['Parkir Valet', 'Kafe Kinetik', 'Akses Kursi Roda']
+      },
+      {
+        id: 'pvj-bandung',
+        city: 'Bandung',
+        name: 'Paris Van Java',
+        address: 'Jl. Sukajadi No. 131, Bandung',
+        distance: '142 km',
+        formats: ['Reguler 2D', 'Dolby Atmos', 'Premiere Recliner'],
+        facilities: ['Kafe Kinetik', 'Lounge Premiere', 'Akses Kursi Roda']
+      }
+    ];
+
+    const FORMAT_PRICES = {
+      'Reguler 2D': 50000,
+      'Dolby Atmos': 70000,
+      'IMAX Laser': 95000,
+      'Premiere Recliner': 135000
+    };
+
+    const SHOWTIMES = ['12:15', '14:50', '17:30', '20:05', '22:30'];
+
+    const DATES = [
+      { id: '2026-12-22', day: 'Sel', num: '22', mon: 'Des', full: 'Selasa, 22 Des 2026', isToday: true },
+      { id: '2026-12-23', day: 'Rab', num: '23', mon: 'Des', full: 'Rabu, 23 Des 2026', isToday: false },
+      { id: '2026-12-24', day: 'Kam', num: '24', mon: 'Des', full: 'Kamis, 24 Des 2026', isToday: false },
+      { id: '2026-12-25', day: 'Jum', num: '25', mon: 'Des', full: 'Jumat, 25 Des 2026', isToday: false },
+      { id: '2026-12-26', day: 'Sab', num: '26', mon: 'Des', full: 'Sabtu, 26 Des 2026', isToday: false },
+      { id: '2026-12-27', day: 'Min', num: '27', mon: 'Des', full: 'Minggu, 27 Des 2026', isToday: false },
+      { id: '2026-12-28', day: 'Sen', num: '28', mon: 'Des', full: 'Senin, 28 Des 2026', isToday: false }
+    ];
+
+    const SNACKS = [
+      { id: 'popcorn-karamel', name: 'Popcorn Karamel Besar', desc: 'Renyah manis mentega', price: 48000, icon: 'popcorn' },
+      { id: 'popcorn-truffle', name: 'Popcorn Garam Truffle', desc: 'Gurih aroma jamur truffle', price: 52000, icon: 'popcorn' },
+      { id: 'paket-duo', name: 'Paket Duo Hemat', desc: '2 Minuman + 1 Popcorn Besar', price: 89000, icon: 'combo' },
+      { id: 'nachos-keju', name: 'Nachos Keju Jalapeno', desc: 'Tortilla hangat saus keju', price: 45000, icon: 'nachos' },
+      { id: 'teh-persik', name: 'Es Teh Persik Citrus', desc: 'Segar dingin 500ml', price: 28000, icon: 'drink' },
+      { id: 'kopi-susu', name: 'Kopi Susu Dingin', desc: 'Espresso aren lembut', price: 32000, icon: 'coffee' }
+    ];
+
+    /* ============================================================
+       STATE & PERSISTENCE
+       ============================================================ */
+    const STORAGE_ORDERS_KEY = 'sinekala_orders_v1';
+    const STORAGE_WATCHLIST_KEY = 'sinekala_watchlist_v1';
+    const STORAGE_REMINDERS_KEY = 'sinekala_reminders_v1';
+
+    const DEFAULT_SEED_ORDER = {
+      code: 'SKL261212842',
+      movieId: 'orbit-kosong',
+      movieTitle: 'Orbit Kosong',
+      cinemaName: 'Living World Alam Sutera',
+      format: 'IMAX Laser',
+      dateFull: 'Sabtu, 12 Des 2026',
+      time: '20:05',
+      seats: ['D6', 'D7'],
+      snacks: [{ name: 'Paket Duo Hemat', qty: 1, price: 89000 }],
+      ticketSubtotal: 190000,
+      snackSubtotal: 89000,
+      serviceFee: 8000,
+      discount: 0,
+      total: 287000,
+      method: 'QRIS',
+      status: 'Selesai',
+      createdAt: '2026-12-12T10:15:00Z'
+    };
+
+    let state = {
+      view: 'beranda',
+      city: 'Tangerang',
+      heroIndex: 0,
+      searchQuery: '',
+      catalogTab: 'now',
+      catalogGenre: 'Semua',
+      catalogFormat: 'Semua',
+      catalogSort: 'popular',
+      ordersTab: 'active',
+      watchlist: JSON.parse(localStorage.getItem(STORAGE_WATCHLIST_KEY) || '["kota-hujan-terakhir"]'),
+      reminders: JSON.parse(localStorage.getItem(STORAGE_REMINDERS_KEY) || '[]'),
+      orders: JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || JSON.stringify([DEFAULT_SEED_ORDER])),
+      booking: {
+        movieId: 'kota-hujan-terakhir',
+        dateId: '2026-12-22',
+        cinemaId: 'lw-alsut',
+        format: 'IMAX Laser',
+        time: '17:30',
+        seats: [],
+        snacks: {},
+        promoCode: '',
+        promoDiscount: 0,
+        paymentMethod: 'QRIS',
+        subMethod: 'BCA',
+        buyerName: 'Raka Pratama',
+        buyerEmail: 'raka@sinekala.id',
+        buyerPhone: '081288991234',
+        lastOrder: null
+      }
+    };
+
+    let paymentTimerInterval = null;
+    let trailerInterval = null;
+
+    /* ============================================================
+       HELPERS
+       ============================================================ */
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function saveOrders() {
+      localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(state.orders));
+      updateHeaderBadge();
+    }
+
+    function saveWatchlist() {
+      localStorage.setItem(STORAGE_WATCHLIST_KEY, JSON.stringify(state.watchlist));
+      const el = document.getElementById('popoverWatchlistCount');
+      if (el) el.textContent = state.watchlist.length;
+    }
+
+    function saveReminders() {
+      localStorage.setItem(STORAGE_REMINDERS_KEY, JSON.stringify(state.reminders));
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      container.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => t.remove(), 260);
+      }, 2800);
+    }
+
+    function updateHeaderBadge() {
+      const activeCount = state.orders.filter(o => o.status === 'Lunas').length;
+      const badge = document.getElementById('headerOrderBadge');
+      if (badge) {
+        badge.textContent = activeCount > 0 ? activeCount : state.orders.length;
+      }
+    }
+
+    function getMovie(id) {
+      return MOVIES.find(m => m.id === id) || MOVIES[0];
+    }
+
+    function getCinema(id) {
+      return CINEMAS.find(c => c.id === id) || CINEMAS[0];
+    }
+
+    function getDateObj(id) {
+      return DATES.find(d => d.id === id) || DATES[0];
+    }
+
+    function isTimePast(dateObj, timeStr) {
+      if (!dateObj.isToday) return false;
+      // Reference time: 16:19 WIB
+      const [h, m] = timeStr.split(':').map(Number);
+      return h < 16 || (h === 16 && m <= 19);
+    }
+
+    function seededHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function generateOccupiedSeats(seedStr, rows, cols) {
+      const occupied = new Set();
+      let seed = seededHash(seedStr);
+      for (let r = 0; r < rows.length; r++) {
+        for (let c = 1; c <= cols; c++) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          if ((seed % 100) < 26) {
+            occupied.add(rows[r] + c);
+          }
+        }
+      }
+      return occupied;
+    }
+
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Berhasil disalin');
+      } catch (e) {
+        showToast('Gagal menyalin teks');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ============================================================
+       BESPOKE SVG ARTWORK GENERATORS (Poster, Hero, Cinema, QR, Snacks)
+       ============================================================ */
+    function renderMoviePosterSVG(movie, isWide = false) {
+      const p = movie.palette;
+      const w = isWide ? 1200 : 400;
+      const h = isWide ? 500 : 600;
+      const uid = movie.id + (isWide ? '_w' : '_p');
+      let motif = '';
+
+      if (p.art === 'city') {
+        motif = `
+          <rect x="${isWide ? 680 : 30}" y="${isWide ? 150 : 280}" width="${isWide ? 60 : 50}" height="320" fill="${p.bg2}" opacity="0.9"/>
+          <rect x="${isWide ? 760 : 95}" y="${isWide ? 100 : 220}" width="${isWide ? 80 : 65}" height="380" fill="#120909" opacity="0.92"/>
+          <rect x="${isWide ? 860 : 175}" y="${isWide ? 170 : 300}" width="${isWide ? 90 : 75}" height="320" fill="${p.bg2}" opacity="0.88"/>
+          <rect x="${isWide ? 970 : 265}" y="${isWide ? 120 : 250}" width="${isWide ? 110 : 85}" height="380" fill="#140808" opacity="0.95"/>
+          <line x1="0" y1="${isWide ? 420 : 500}" x2="${w}" y2="${isWide ? 420 : 500}" stroke="${p.accent}" stroke-width="2" opacity="0.5"/>
+          <line x1="${isWide ? 820 : 120}" y1="0" x2="${isWide ? 740 : 40}" y2="${h}" stroke="#fff" stroke-opacity="0.09" stroke-width="1"/>
+          <line x1="${isWide ? 960 : 260}" y1="0" x2="${isWide ? 880 : 180}" y2="${h}" stroke="#fff" stroke-opacity="0.07" stroke-width="1"/>
+          <line x1="${isWide ? 1080 : 350}" y1="0" x2="${isWide ? 1000 : 270}" y2="${h}" stroke="#fff" stroke-opacity="0.08" stroke-width="1"/>
+        `;
+      } else if (p.art === 'orbit') {
+        const cx = isWide ? 820 : 200;
+        const cy = isWide ? 240 : 250;
+        const r = isWide ? 130 : 105;
+        motif = `
+          <circle cx="${cx}" cy="${cy}" r="${r * 1.45}" fill="none" stroke="${p.accent}" stroke-opacity="0.22" stroke-width="1.5"/>
+          <ellipse cx="${cx}" cy="${cy}" rx="${r * 1.8}" ry="${r * 0.42}" transform="rotate(-18 ${cx} ${cy})" fill="none" stroke="${p.accent}" stroke-width="2.5" opacity="0.7"/>
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0A0A0C"/>
+          <circle cx="${cx - 12}" cy="${cy - 8}" r="${r}" fill="none" stroke="${p.accent}" stroke-width="3" opacity="0.85"/>
+          <circle cx="${cx + 120}" cy="${cy - 80}" r="3" fill="#fff" opacity="0.7"/>
+          <circle cx="${cx - 140}" cy="${cy + 60}" r="2" fill="#fff" opacity="0.5"/>
+        `;
+      } else if (p.art === 'lighthouse') {
+        const lx = isWide ? 880 : 210;
+        motif = `
+          <polygon points="${lx},210 ${lx - (isWide ? 520 : 260)},120 ${lx - (isWide ? 520 : 260)},300" fill="${p.accent}" opacity="0.16"/>
+          <rect x="${lx - 18}" y="200" width="36" height="260" fill="#0B1116"/>
+          <rect x="${lx - 24}" y="190" width="48" height="16" fill="${p.accent}" opacity="0.85"/>
+          <ellipse cx="${isWide ? 700 : 200}" cy="${isWide ? 450 : 520}" rx="${isWide ? 560 : 240}" ry="28" fill="${p.accent}" opacity="0.12"/>
+        `;
+      } else if (p.art === 'corridor') {
+        const cx = isWide ? 840 : 200;
+        const cy = isWide ? 240 : 290;
+        motif = `
+          <rect x="${cx - 210}" y="${cy - 170}" width="420" height="340" fill="none" stroke="${p.accent}" stroke-opacity="0.24" stroke-width="2"/>
+          <rect x="${cx - 145}" y="${cy - 120}" width="290" height="240" fill="none" stroke="${p.accent}" stroke-opacity="0.4" stroke-width="2"/>
+          <rect x="${cx - 85}" y="${cy - 70}" width="170" height="140" fill="none" stroke="${p.accent}" stroke-opacity="0.65" stroke-width="2"/>
+          <rect x="${cx - 40}" y="${cy - 34}" width="80" height="68" fill="${p.accent}" opacity="0.18"/>
+        `;
+      } else if (p.art === 'cabin') {
+        const cx = isWide ? 840 : 200;
+        motif = `
+          <polygon points="${cx},180 ${cx - 130},310 ${cx + 130},310" fill="#14110D"/>
+          <rect x="${cx - 95}" y="310" width="190" height="140" fill="#100E0A"/>
+          <rect x="${cx - 24}" y="340" width="48" height="58" fill="${p.accent}" opacity="0.72"/>
+          <circle cx="${cx}" cy="368" r="90" fill="${p.accent}" opacity="0.08"/>
+        `;
+      } else {
+        const cx = isWide ? 840 : 200;
+        motif = `
+          <rect x="${cx - 120}" y="120" width="240" height="340" fill="none" stroke="${p.accent}" stroke-opacity="0.32" stroke-width="2"/>
+          <line x1="${cx - 120}" y1="220" x2="${cx + 120}" y2="220" stroke="${p.accent}" stroke-opacity="0.25" stroke-width="1.5"/>
+          <line x1="${cx - 120}" y1="320" x2="${cx + 120}" y2="320" stroke="${p.accent}" stroke-opacity="0.25" stroke-width="1.5"/>
+          <circle cx="${cx}" cy="240" r="90" fill="${p.accent2}" opacity="0.22"/>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${p.bg1}"/>
+              <stop offset="100%" stop-color="${p.bg2}"/>
+            </linearGradient>
+            <radialGradient id="glow_${uid}" cx="${isWide ? '72%' : '50%'}" cy="36%" r="58%">
+              <stop offset="0%" stop-color="${p.accent}" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="${p.bg2}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="${w}" height="${h}" fill="url(#bg_${uid})"/>
+          <rect width="${w}" height="${h}" fill="url(#glow_${uid})"/>
+          ${motif}
+          ${!isWide ? `
+            <text x="24" y="${h - 72}" fill="#F5F3EF" opacity="0.16" font-family="Barlow Condensed, sans-serif" font-size="68" font-weight="800" letter-spacing="1">${movie.title.split(' ')[0].toUpperCase()}</text>
+            <text x="24" y="${h - 28}" fill="${p.accent}" opacity="0.88" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" letter-spacing="2">SINEKALA EDISI</text>
+          ` : `
+            <text x="48" y="250" fill="#F5F3EF" opacity="0.06" font-family="Barlow Condensed, sans-serif" font-size="220" font-weight="800" letter-spacing="4">${movie.title.split(' ')[0].toUpperCase()}</text>
+          `}
+        </svg>
+      `;
+    }
+
+    function renderEditorialSeatsSVG() {
+      let seats = '';
+      const rows = 5;
+      for (let r = 0; r < rows; r++) {
+        const y = 60 + r * 44;
+        const count = 9 + r;
+        const w = 44 + r * 10;
+        const gap = 12 + r * 3;
+        const totalW = count * w + (count - 1) * gap;
+        const startX = (1200 - totalW) / 2;
+        const op = 0.25 + r * 0.14;
+        for (let c = 0; c < count; c++) {
+          const x = startX + c * (w + gap);
+          seats += `<rect x="${x}" y="${y}" width="${w}" height="${28 + r * 6}" rx="10" fill="#6E1212" opacity="${op}" stroke="#9E1E1E" stroke-opacity="${op * 0.8}" stroke-width="1"/>`;
+        }
+      }
+      return `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="cineGlow" cx="50%" cy="20%" r="75%">
+              <stop offset="0%" stop-color="#7A1313" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#09090B" stop-opacity="1"/>
+            </radialGradient>
+            <linearGradient id="cineFade" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#09090B" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#09090B" stop-opacity="0.96"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#cineGlow)"/>
+          ${seats}
+          <rect width="1200" height="320" fill="url(#cineFade)"/>
+        </svg>
+      `;
+    }
+
+    function renderQRCodeSVG(seedText, size = 132) {
+      const cells = 15;
+      const cellSize = size / cells;
+      let rects = '';
+      let seed = seededHash(seedText);
+      const drawFinder = (ox, oy) => {
+        for (let y = 0; y < 5; y++) {
+          for (let x = 0; x < 5; x++) {
+            const border = x === 0 || x === 4 || y === 0 || y === 4;
+            const center = x === 2 && y === 2;
+            if (border || center) {
+              rects += `<rect x="${(ox + x) * cellSize}" y="${(oy + y) * cellSize}" width="${cellSize}" height="${cellSize}" fill="#111111"/>`;
+            }
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(cells - 5, 0);
+      drawFinder(0, cells - 5);
+      for (let y = 0; y < cells; y++) {
+        for (let x = 0; x < cells; x++) {
+          const inFinder = (x < 6 && y < 6) || (x >= cells - 6 && y < 6) || (x < 6 && y >= cells - 6);
+          if (inFinder) continue;
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          if ((seed % 10) < 5) {
+            rects += `<rect x="${x * cellSize}" y="${y * cellSize}" width="${cellSize}" height="${cellSize}" fill="#111111"/>`;
+          }
+        }
+      }
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" style="background:#FFFFFF;padding:8px;border-radius:10px;display:block;">
+          ${rects}
+        </svg>
+      `;
+    }
+
+    function renderSnackIconSVG(type) {
+      if (type === 'popcorn') {
+        return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#EBB328" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4"/><path d="M10 22 9 8"/><path d="m14 22 1-14"/><path d="M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z"/></svg>`;
+      }
+      if (type === 'combo') {
+        return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#E53B30" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path d="m12 8 1-6h2"/></svg>`;
+      }
+      if (type === 'nachos') {
+        return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 20h18Z"/><circle cx="12" cy="14" r="1.5"/><circle cx="9" cy="17" r="1"/><circle cx="15" cy="17" r="1"/></svg>`;
+      }
+      if (type === 'coffee') {
+        return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#D6B588" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></svg>`;
+      }
+      return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 8 1.5 12h9L18 8Z"/><path d="M5 8h14"/><path d="m12 8 2-5"/></svg>`;
+    }
+
+    /* ============================================================
+       NAVIGATION & CORE ACTIONS
+       ============================================================ */
+    function navigateTo(view, params = {}) {
+      if (paymentTimerInterval) { clearInterval(paymentTimerInterval); paymentTimerInterval = null; }
+      if (trailerInterval) { clearInterval(trailerInterval); trailerInterval = null; }
+      state.view = view;
+      if (params.movieId) state.booking.movieId = params.movieId;
+      if (params.cinemaId) state.booking.cinemaId = params.cinemaId;
+      if (params.format) state.booking.format = params.format;
+      if (params.time) state.booking.time = params.time;
+      if (params.dateId) state.booking.dateId = params.dateId;
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        const nav = btn.getAttribute('data-nav');
+        const active = (nav === view) || (nav === 'film' && ['detail', 'kursi', 'snack', 'pembayaran', 'eticket'].includes(view));
+        btn.classList.toggle('active', active);
+      });
+
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleWatchlist(movieId) {
+      const idx = state.watchlist.indexOf(movieId);
+      if (idx > -1) {
+        state.watchlist.splice(idx, 1);
+        showToast('Dihapus dari daftar tontonan');
+      } else {
+        state.watchlist.push(movieId);
+        showToast('Disimpan ke daftar tontonan');
+      }
+      saveWatchlist();
+      renderApp();
+    }
+
+    function toggleReminder(movieId) {
+      const idx = state.reminders.indexOf(movieId);
+      if (idx > -1) {
+        state.reminders.splice(idx, 1);
+        showToast('Pengingat film dinonaktifkan');
+      } else {
+        state.reminders.push(movieId);
+        showToast('Kami akan mengingatkan saat film tayang');
+      }
+      saveReminders();
+      renderApp();
+    }
+
+    function selectCity(city) {
+      state.city = city;
+      const match = CINEMAS.find(c => c.city === city);
+      if (match) state.booking.cinemaId = match.id;
+      showToast('Lokasi bioskop diatur ke ' + city);
+      renderApp();
+    }
+
+    function startSeatSelection(movieId, cinemaId, format, time, dateId) {
+      state.booking.movieId = movieId;
+      state.booking.cinemaId = cinemaId;
+      state.booking.format = format;
+      state.booking.time = time;
+      if (dateId) state.booking.dateId = dateId;
+      state.booking.seats = [];
+      state.booking.snacks = {};
+      navigateTo('kursi');
+    }
+
+    function renderStepper(activeStep) {
+      const steps = [
+        { num: 1, label: 'Jadwal' },
+        { num: 2, label: 'Kursi' },
+        { num: 3, label: 'Snack' },
+        { num: 4, label: 'Pembayaran' }
+      ];
+      return `
+        <div class="stepper" aria-label="Tahapan pemesanan">
+          ${steps.map((s, i) => `
+            <div class="step-item ${s.num === activeStep ? 'active' : s.num < activeStep ? 'completed' : ''}">
+              <span class="step-num">${s.num}</span>
+              <span>${s.label}</span>
+            </div>
+            ${i < steps.length - 1 ? '<span class="step-sep">|</span>' : ''}
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       VIEW RENDERERS
+       ============================================================ */
+    function renderApp() {
+      const app = document.getElementById('app');
+      let html = '';
+      switch (state.view) {
+        case 'beranda': html = renderBeranda(); break;
+        case 'film': html = renderCatalog(); break;
+        case 'bioskop': html = renderBioskop(); break;
+        case 'detail': html = renderDetail(); break;
+        case 'kursi': html = renderKursi(); break;
+        case 'snack': html = renderSnack(); break;
+        case 'pembayaran': html = renderPembayaran(); break;
+        case 'eticket': html = renderETicket(); break;
+        case 'pesanan': html = renderPesanan(); break;
+        default: html = renderBeranda();
+      }
+      app.innerHTML = `<div class="view-enter">${html}</div>`;
+      updateHeaderBadge();
+    }
+
+    /* 1. BERANDA */
+    function renderBeranda() {
+      const featuredMovies = MOVIES.filter(m => m.featured);
+      const currentHero = featuredMovies[state.heroIndex % featuredMovies.length];
+      const nowPlaying = MOVIES.filter(m => m.status === 'now');
+      const upcoming = MOVIES.filter(m => m.status === 'upcoming');
+      const isSaved = state.watchlist.includes(currentHero.id);
+
+      return `
+        <!-- Sub-header row -->
+        <div class="sub-header">
+          <div class="sub-header-left">
+            <span class="date-label">Selasa, 22 Desember 2026</span>
+            <span class="divider-pipe">|</span>
+            <select class="city-select" aria-label="Pilih Kota" onchange="selectCity(this.value)">
+              ${['Tangerang', 'Jakarta', 'Bekasi', 'Bandung'].map(c => `<option value="${c}" ${state.city === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div class="search-wrap">
+            <span class="search-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input type="text" class="search-input" placeholder="Cari judul film atau sutradara..." oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)" value="${state.searchQuery}" />
+            <div class="search-dropdown" id="searchDropdown"></div>
+          </div>
+        </div>
+
+        <!-- Hero Spotlight Banner -->
+        <section class="hero-banner">
+          <div class="hero-artwork">${renderMoviePosterSVG(currentHero, true)}</div>
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <div class="hero-top-row">
+              <span class="hero-tag">Sorotan Utama</span>
+              <button class="hero-bookmark-btn ${isSaved ? 'saved' : ''}" onclick="toggleWatchlist('${currentHero.id}')" aria-label="Simpan ke daftar tontonan">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+              </button>
+            </div>
+            <div class="hero-bottom-row">
+              <div class="hero-title-block">
+                <h1>${currentHero.title}</h1>
+                <div class="hero-slides-bars">
+                  ${featuredMovies.map((m, i) => `
+                    <button class="slide-bar ${i === state.heroIndex ? 'active' : ''}" onclick="state.heroIndex=${i};renderApp();" aria-label="Slide ${i + 1}"></button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="hero-controls">
+                <button class="hero-nav-arrow" onclick="state.heroIndex=(state.heroIndex-1+${featuredMovies.length})%${featuredMovies.length};renderApp();" aria-label="Sebelumnya">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button class="hero-nav-arrow" onclick="state.heroIndex=(state.heroIndex+1)%${featuredMovies.length};renderApp();" aria-label="Berikutnya">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button class="btn btn-primary btn-pill" onclick="openTrailerModal('${currentHero.id}')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  <span>Tonton Trailer</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Split Featured Cards -->
+        <section class="split-featured">
+          <div class="card featured-info-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <h2 class="font-display" style="font-size:34px;font-weight:700;line-height:1;">${currentHero.title}</h2>
+              <span class="badge-imdb">IMDb ${currentHero.imdb.toFixed(1)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="chip">${currentHero.duration}</span>
+              <span class="badge-age">${currentHero.age}</span>
+              ${currentHero.genres.map(g => `<span class="chip">${g}</span>`).join('')}
+            </div>
+            <p style="font-size:14px;color:var(--text-secondary);line-height:1.6;">
+              ${currentHero.synopsis}
+              <button class="section-link" style="display:inline;margin-left:4px;" onclick="navigateTo('detail', {movieId:'${currentHero.id}'})">Selengkapnya</button>
+            </p>
+          </div>
+
+          <div class="card featured-book-card">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span class="font-display" style="font-size:26px;font-weight:700;">${currentHero.title}</span>
+                <span class="font-mono" style="font-size:12px;color:var(--accent-gold);">${currentHero.rating} | ${currentHero.audience}</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">
+                ${currentHero.formats.join(' | ')} | ${currentHero.age}
+              </div>
+              <div class="promo-note">Hemat 20% pakai kode KALA20 di halaman pembayaran</div>
+            </div>
+            <button class="btn btn-primary btn-full btn-pill" onclick="navigateTo('detail', {movieId:'${currentHero.id}'})">
+              Pesan Sekarang
+            </button>
+          </div>
+        </section>
+
+        <!-- Sedang Tayang -->
+        <section style="margin-bottom:46px;">
+          <div class="section-header">
+            <h2 class="section-title">Sedang Tayang</h2>
+            <button class="section-link" onclick="state.catalogTab='now';navigateTo('film');">Lihat Semua</button>
+          </div>
+          <div class="movie-grid">
+            ${nowPlaying.map(m => renderMovieCard(m)).join('')}
+          </div>
+        </section>
+
+        <!-- Segera Hadir -->
+        <section>
+          <div class="section-header">
+            <h2 class="section-title">Segera Hadir</h2>
+            <button class="section-link" onclick="state.catalogTab='upcoming';navigateTo('film');">Lihat Jadwal Rilis</button>
+          </div>
+          <div class="movie-grid-4">
+            ${upcoming.map(m => {
+              const reminded = state.reminders.includes(m.id);
+              return `
+                <article class="movie-card">
+                  <div class="poster-wrap" onclick="navigateTo('detail', {movieId:'${m.id}'})">
+                    ${renderMoviePosterSVG(m)}
+                    <div class="poster-badge-top">
+                      <span class="badge-age">${m.release}</span>
+                    </div>
+                  </div>
+                  <div class="movie-card-body">
+                    <div class="movie-card-title" onclick="navigateTo('detail', {movieId:'${m.id}'})">${m.title}</div>
+                    <div class="movie-card-meta">${m.genres.join(', ')} | ${m.duration}</div>
+                    <div style="margin-top:8px;">
+                      <button class="btn ${reminded ? 'btn-secondary' : 'btn-ghost'} btn-sm btn-full" onclick="toggleReminder('${m.id}')">
+                        ${reminded ? 'Pengingat Aktif' : 'Ingatkan Saya'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Editorial Cinema Showcase -->
+        <section class="editorial-cinema">
+          <div class="editorial-cinema-bg">${renderEditorialSeatsSVG()}</div>
+          <div class="editorial-cinema-content">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.14em;color:var(--text-secondary);text-transform:uppercase;margin-bottom:8px;">Studio Unggulan</div>
+              <div class="editorial-giant-word">BIOSKOP</div>
+            </div>
+            <div style="max-width:340px;">
+              <div style="font-family:var(--font-display);font-size:28px;font-weight:700;margin-bottom:4px;">Living World Alam Sutera</div>
+              <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+                Tangerang Selatan | IMAX Laser | Dolby Atmos | Lounge Premiere
+              </p>
+              <button class="btn btn-primary btn-pill" onclick="navigateTo('bioskop')">Jelajahi Bioskop</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderMovieCard(m) {
+      return `
+        <article class="movie-card">
+          <div class="poster-wrap" onclick="navigateTo('detail', {movieId:'${m.id}'})">
+            ${renderMoviePosterSVG(m)}
+            <div class="poster-badge-top">
+              <span class="badge-imdb">IMDb ${m.imdb.toFixed(1)}</span>
+            </div>
+            <div class="poster-badge-right">
+              <span class="badge-age">${m.age}</span>
+            </div>
+            <div class="poster-hover-action">
+              <button class="btn btn-primary btn-full btn-sm" onclick="event.stopPropagation();navigateTo('detail', {movieId:'${m.id}'})">Pilih Jadwal</button>
+            </div>
+          </div>
+          <div class="movie-card-body">
+            <div class="movie-card-title" onclick="navigateTo('detail', {movieId:'${m.id}'})">${m.title}</div>
+            <div class="movie-card-meta">${m.genres.join(', ')} | ${m.duration}</div>
+          </div>
+        </article>
+      `;
+    }
+
+    /* 2. KATALOG FILM */
+    function renderCatalog() {
+      let filtered = MOVIES.filter(m => m.status === state.catalogTab);
+      if (state.catalogGenre !== 'Semua') {
+        filtered = filtered.filter(m => m.genres.includes(state.catalogGenre));
+      }
+      if (state.catalogFormat !== 'Semua') {
+        filtered = filtered.filter(m => m.formats.includes(state.catalogFormat));
+      }
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.toLowerCase();
+        filtered = filtered.filter(m => m.title.toLowerCase().includes(q) || m.director.toLowerCase().includes(q));
+      }
+      if (state.catalogSort === 'rating') filtered.sort((a, b) => b.imdb - a.imdb);
+      if (state.catalogSort === 'duration') filtered.sort((a, b) => a.durationMin - b.durationMin);
+
+      return `
+        <div class="section-header" style="margin-bottom:20px;">
+          <h1 class="section-title" style="font-size:40px;">Katalog Film</h1>
+          <div style="display:flex;gap:8px;">
+            <button class="filter-chip ${state.catalogTab === 'now' ? 'active' : ''}" onclick="state.catalogTab='now';renderApp();">Sedang Tayang</button>
+            <button class="filter-chip ${state.catalogTab === 'upcoming' ? 'active' : ''}" onclick="state.catalogTab='upcoming';renderApp();">Segera Hadir</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px;margin-bottom:24px;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${['Semua', 'Thriller', 'Sci-Fi', 'Drama', 'Aksi', 'Misteri'].map(g => `
+                <button class="filter-chip ${state.catalogGenre === g ? 'active' : ''}" onclick="state.catalogGenre='${g}';renderApp();">${g}</button>
+              `).join('')}
+            </div>
+            <select class="city-select" aria-label="Urutkan" onchange="state.catalogSort=this.value;renderApp();">
+              <option value="popular" ${state.catalogSort === 'popular' ? 'selected' : ''}>Paling Populer</option>
+              <option value="rating" ${state.catalogSort === 'rating' ? 'selected' : ''}>Rating Tertinggi</option>
+              <option value="duration" ${state.catalogSort === 'duration' ? 'selected' : ''}>Durasi Terpendek</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <span style="font-size:12px;color:var(--text-dim);margin-right:4px;">Format Studio:</span>
+            ${['Semua', 'Reguler 2D', 'Dolby Atmos', 'IMAX Laser', 'Premiere Recliner'].map(f => `
+              <button class="filter-chip ${state.catalogFormat === f ? 'active' : ''}" onclick="state.catalogFormat='${f}';renderApp();">${f}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${filtered.length === 0 ? `
+          <div class="card" style="padding:48px 20px;text-align:center;">
+            <div class="font-display" style="font-size:28px;margin-bottom:8px;">Tidak Ada Film Ditemukan</div>
+            <p style="font-size:14px;color:var(--text-secondary);margin-bottom:18px;">Ubah kata kunci pencarian atau filter untuk melihat pilihan film lainnya.</p>
+            <button class="btn btn-primary btn-sm" onclick="state.catalogGenre='Semua';state.catalogFormat='Semua';state.searchQuery='';renderApp();">Reset Filter</button>
+          </div>
+        ` : `
+          <div class="movie-grid">
+            ${filtered.map(m => m.status === 'now' ? renderMovieCard(m) : `
+              <article class="movie-card">
+                <div class="poster-wrap" onclick="navigateTo('detail', {movieId:'${m.id}'})">
+                  ${renderMoviePosterSVG(m)}
+                  <div class="poster-badge-top"><span class="badge-age">${m.release}</span></div>
+                </div>
+                <div class="movie-card-body">
+                  <div class="movie-card-title" onclick="navigateTo('detail', {movieId:'${m.id}'})">${m.title}</div>
+                  <div class="movie-card-meta">${m.genres.join(', ')} | ${m.duration}</div>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    /* 3. BIOSKOP */
+    function renderBioskop() {
+      const branches = CINEMAS.filter(c => c.city === state.city);
+      const todayObj = DATES[0];
+      const previewMovies = MOVIES.filter(m => m.status === 'now').slice(0, 2);
+
+      return `
+        <div class="section-header" style="margin-bottom:20px;flex-wrap:wrap;">
+          <div>
+            <h1 class="section-title" style="font-size:40px;">Lokasi Bioskop</h1>
+            <p style="font-size:14px;color:var(--text-secondary);">Menampilkan cabang SINEKALA di ${state.city}</p>
+          </div>
+          <select class="city-select" aria-label="Pilih Kota" onchange="selectCity(this.value)">
+            ${['Tangerang', 'Jakarta', 'Bekasi', 'Bandung'].map(c => `<option value="${c}" ${state.city === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          ${branches.map(b => `
+            <div class="card" style="padding:24px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
+                <div>
+                  <h2 class="font-display" style="font-size:30px;font-weight:700;line-height:1.1;">${b.name}</h2>
+                  <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${b.address}</p>
+                </div>
+                <span class="font-mono" style="font-size:12px;color:var(--accent-gold);background:var(--accent-gold-soft);padding:5px 10px;border-radius:999px;">${b.distance}</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+                ${b.facilities.map(f => `<span class="chip">${f}</span>`).join('')}
+              </div>
+              <div style="border-top:1px solid var(--border-hairline);padding-top:16px;display:flex;flex-direction:column;gap:14px;">
+                ${previewMovies.map(m => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                    <div>
+                      <div style="font-weight:700;font-size:15px;">${m.title}</div>
+                      <div style="font-size:12px;color:var(--text-secondary);">${b.formats[0]} | ${formatRupiah(FORMAT_PRICES[b.formats[0]])}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      ${SHOWTIMES.map(t => {
+                        const past = isTimePast(todayObj, t);
+                        return `<button class="time-pill" ${past ? 'disabled' : ''} onclick="startSeatSelection('${m.id}','${b.id}','${b.formats[0]}','${t}','${todayObj.id}')">${t}</button>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* 4. DETAIL FILM & JADWAL */
+    function renderDetail() {
+      const m = getMovie(state.booking.movieId);
+      const isSaved = state.watchlist.includes(m.id);
+      const dateObj = getDateObj(state.booking.dateId);
+      const branches = CINEMAS.filter(c => c.city === state.city);
+
+      return `
+        <button class="btn btn-ghost btn-sm" style="margin-bottom:16px;" onclick="navigateTo('beranda')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          Kembali
+        </button>
+
+        ${m.status === 'now' ? renderStepper(1) : ''}
+
+        <div class="card" style="overflow:hidden;margin-bottom:28px;">
+          <div style="position:relative;height:260px;">
+            ${renderMoviePosterSVG(m, true)}
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(9,9,11,0.2) 0%, #141417 100%);"></div>
+          </div>
+          <div style="padding:0 28px 28px;margin-top:-70px;position:relative;z-index:2;display:flex;gap:24px;flex-wrap:wrap;">
+            <div style="width:140px;aspect-ratio:2/3;border-radius:12px;overflow:hidden;border:1px solid var(--border-strong);flex-shrink:0;">
+              ${renderMoviePosterSVG(m)}
+            </div>
+            <div style="flex:1;min-width:260px;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                ${m.imdb > 0 ? `<span class="badge-imdb">IMDb ${m.imdb.toFixed(1)}</span>` : ''}
+                <span class="badge-age">${m.age}</span>
+                <span class="chip">${m.duration}</span>
+                ${m.genres.map(g => `<span class="chip">${g}</span>`).join('')}
+              </div>
+              <h1 class="font-display" style="font-size:48px;font-weight:800;line-height:0.98;margin-bottom:12px;">${m.title}</h1>
+              <p style="font-size:14px;color:var(--text-secondary);line-height:1.65;max-width:720px;margin-bottom:18px;">${m.synopsis}</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+                <button class="btn btn-primary btn-pill" onclick="openTrailerModal('${m.id}')">Tonton Trailer</button>
+                <button class="btn btn-secondary btn-pill" onclick="toggleWatchlist('${m.id}')">${isSaved ? 'Tersimpan di Watchlist' : 'Simpan ke Watchlist'}</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding-top:16px;border-top:1px solid var(--border-hairline);font-size:13px;">
+                <div><div style="color:var(--text-dim);font-size:11px;">Sutradara</div><div style="font-weight:600;">${m.director}</div></div>
+                <div><div style="color:var(--text-dim);font-size:11px;">Pemeran</div><div style="font-weight:600;">${m.cast}</div></div>
+                <div><div style="color:var(--text-dim);font-size:11px;">Rilis</div><div style="font-weight:600;">${m.release}</div></div>
+                <div><div style="color:var(--text-dim);font-size:11px;">Bahasa</div><div style="font-weight:600;">${m.language}</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${m.status === 'upcoming' ? `
+          <div class="card" style="padding:36px;text-align:center;">
+            <div class="font-display" style="font-size:28px;margin-bottom:6px;">Tayang Mulai ${m.release}</div>
+            <p style="font-size:14px;color:var(--text-secondary);margin-bottom:18px;">Jadwal bioskop akan tersedia tujuh hari sebelum penayangan perdana.</p>
+            <button class="btn btn-primary btn-pill" onclick="toggleReminder('${m.id}')">${state.reminders.includes(m.id) ? 'Pengingat Aktif' : 'Ingatkan Saya'}</button>
+          </div>
+        ` : `
+          <div class="section-header" style="margin-bottom:14px;">
+            <h2 class="section-title">Pilih Jadwal di ${state.city}</h2>
+            <select class="city-select" onchange="selectCity(this.value)">
+              ${['Tangerang', 'Jakarta', 'Bekasi', 'Bandung'].map(c => `<option value="${c}" ${state.city === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="date-strip">
+            ${DATES.map(d => `
+              <button class="date-pill ${d.id === state.booking.dateId ? 'active' : ''}" onclick="state.booking.dateId='${d.id}';renderApp();">
+                <span class="day">${d.day}</span>
+                <span class="num">${d.num}</span>
+                <span class="mon">${d.mon}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            ${branches.map(b => `
+              <div class="card" style="padding:20px 22px;">
+                <div style="margin-bottom:14px;">
+                  <div class="font-display" style="font-size:26px;font-weight:700;">${b.name}</div>
+                  <div style="font-size:12px;color:var(--text-secondary);">${b.address}</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                  ${b.formats.filter(f => m.formats.includes(f)).map(f => `
+                    <div style="border-top:1px solid var(--border-hairline);padding-top:12px;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;">
+                        <span style="font-weight:700;">${f}</span>
+                        <span class="font-mono" style="color:var(--accent-gold);">${formatRupiah(FORMAT_PRICES[f])}</span>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        ${SHOWTIMES.map(t => {
+                          const past = isTimePast(dateObj, t);
+                          return `<button class="time-pill" ${past ? 'disabled title="Jadwal telah berakhir"' : ''} onclick="startSeatSelection('${m.id}','${b.id}','${f}','${t}','${dateObj.id}')">${t}${past ? ' · Berakhir' : ''}</button>`;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    /* 5. PILIH KURSI */
+    function renderKursi() {
+      const m = getMovie(state.booking.movieId);
+      const b = getCinema(state.booking.cinemaId);
+      const d = getDateObj(state.booking.dateId);
+      const isPremiere = state.booking.format === 'Premiere Recliner';
+      const rows = isPremiere ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      const cols = isPremiere ? 8 : 14;
+      const occupied = generateOccupiedSeats(`${m.id}_${b.id}_${d.id}_${state.booking.time}`, rows, cols);
+      const pricePerSeat = FORMAT_PRICES[state.booking.format] || 50000;
+      const subtotal = state.booking.seats.length * pricePerSeat;
+
+      return `
+        ${renderStepper(2)}
+        <div class="booking-grid">
+          <div class="card" style="padding:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+              <div>
+                <h1 class="font-display" style="font-size:32px;font-weight:700;line-height:1;">Pilih Kursi</h1>
+                <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${m.title} | ${b.name} | ${state.booking.format}</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="navigateTo('detail', {movieId:'${m.id}'})">Ganti Jadwal</button>
+            </div>
+
+            <div class="screen-arc-wrap">
+              <div class="screen-arc"></div>
+              <div class="screen-label">LAYAR BIOSKOP</div>
+            </div>
+
+            <div class="seat-map-scroll">
+              <div class="seat-matrix">
+                ${rows.map(row => {
+                  const blocks = isPremiere ? [[1,4],[5,8]] : [[1,4],[5,10],[11,14]];
+                  return `
+                    <div class="seat-row">
+                      <span class="seat-row-label">${row}</span>
+                      ${blocks.map(([s, e]) => `
+                        <div class="seat-block">
+                          ${Array.from({length: e - s + 1}, (_, i) => s + i).map(col => {
+                            const code = row + col;
+                            const isOcc = occupied.has(code);
+                            const isSel = state.booking.seats.includes(code);
+                            return `<button class="seat ${isPremiere ? 'premiere-seat' : ''} ${isOcc ? 'occupied' : ''} ${isSel ? 'selected' : ''}" ${isOcc ? 'disabled' : ''} onclick="toggleSeat('${code}')" aria-label="Kursi ${code}">${code}</button>`;
+                          }).join('')}
+                        </div>
+                      `).join('')}
+                      <span class="seat-row-label">${row}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="seat-legend">
+              <span class="legend-item"><span class="legend-box" style="background:#2C2C34;border:1px solid rgba(255,255,255,0.14);"></span>Tersedia</span>
+              <span class="legend-item"><span class="legend-box" style="background:var(--accent-gold);"></span>Dipilih</span>
+              <span class="legend-item"><span class="legend-box" style="background:#141418;border:1px solid rgba(255,255,255,0.08);"></span>Terisi</span>
+            </div>
+          </div>
+
+          <aside class="card sticky-summary">
+            <div style="display:flex;gap:12px;margin-bottom:16px;">
+              <div style="width:54px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;flex-shrink:0;">${renderMoviePosterSVG(m)}</div>
+              <div>
+                <div class="font-display" style="font-size:22px;font-weight:700;line-height:1.1;">${m.title}</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${b.name}</div>
+                <div style="font-size:12px;color:var(--text-secondary);">${d.full} | ${state.booking.time}</div>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--border-hairline);padding:14px 0;">
+              <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">Kursi Terpilih (Maks. 6)</div>
+              ${state.booking.seats.length === 0 ? `<div style="font-size:13px;color:var(--text-secondary);">Belum ada kursi dipilih</div>` : `
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${state.booking.seats.map(s => `<button class="chip font-mono" style="background:var(--accent-gold-soft);color:var(--accent-gold);border-color:var(--accent-gold);cursor:pointer;" onclick="toggleSeat('${s}')">${s} ×</button>`).join('')}
+                </div>
+              `}
+            </div>
+            <div style="border-top:1px solid var(--border-hairline);padding-top:14px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;">
+              <span style="font-size:13px;color:var(--text-secondary);">Subtotal Tiket</span>
+              <span class="font-display" style="font-size:28px;font-weight:700;">${formatRupiah(subtotal)}</span>
+            </div>
+            <button class="btn btn-primary btn-full btn-pill" ${state.booking.seats.length === 0 ? 'disabled' : ''} onclick="navigateTo('snack')">Lanjut ke Snack</button>
+          </aside>
+        </div>
+      `;
+    }
+
+    function toggleSeat(code) {
+      const idx = state.booking.seats.indexOf(code);
+      if (idx > -1) {
+        state.booking.seats.splice(idx, 1);
+      } else {
+        if (state.booking.seats.length >= 6) {
+          showToast('Maksimal 6 kursi dalam satu transaksi');
+          return;
+        }
+        state.booking.seats.push(code);
+        state.booking.seats.sort();
+      }
+      renderApp();
+    }
+
+    /* 6. SNACK & MINUMAN */
+    function renderSnack() {
+      const m = getMovie(state.booking.movieId);
+      const pricePerSeat = FORMAT_PRICES[state.booking.format] || 50000;
+      const ticketSub = state.booking.seats.length * pricePerSeat;
+      const snackSub = getSnackSubtotal();
+
+      return `
+        ${renderStepper(3)}
+        <div class="booking-grid">
+          <div>
+            <div style="margin-bottom:18px;">
+              <h1 class="font-display" style="font-size:36px;font-weight:700;">Snack & Minuman</h1>
+              <p style="font-size:14px;color:var(--text-secondary);">Tambahkan camilan favorit sebelum memasuki studio. Langkah ini bersifat opsional.</p>
+            </div>
+            <div class="snack-grid">
+              ${SNACKS.map(s => {
+                const qty = state.booking.snacks[s.id] || 0;
+                return `
+                  <div class="card snack-card">
+                    <div class="snack-art">${renderSnackIconSVG(s.icon)}</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-weight:700;font-size:14px;">${s.name}</div>
+                      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">${s.desc}</div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span class="font-mono" style="font-size:13px;color:var(--accent-gold);">${formatRupiah(s.price)}</span>
+                        <div class="qty-stepper">
+                          <button class="qty-btn" onclick="updateSnackQty('${s.id}', -1)" aria-label="Kurangi">-</button>
+                          <span class="qty-val">${qty}</span>
+                          <button class="qty-btn" onclick="updateSnackQty('${s.id}', 1)" aria-label="Tambah">+</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <aside class="card sticky-summary">
+            <div style="font-family:var(--font-display);font-size:24px;font-weight:700;margin-bottom:12px;">Ringkasan Pesanan</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">${m.title} | Kursi <span class="font-mono" style="color:var(--text-primary);">${state.booking.seats.join(', ')}</span></div>
+            <div style="border-top:1px solid var(--border-hairline);padding:12px 0;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-secondary);">Subtotal Tiket (${state.booking.seats.length})</span>
+                <span class="font-mono">${formatRupiah(ticketSub)}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-secondary);">Subtotal Snack</span>
+                <span class="font-mono">${formatRupiah(snackSub)}</span>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--border-hairline);padding:12px 0;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+              <span style="font-size:13px;font-weight:600;">Total Sementara</span>
+              <span class="font-display" style="font-size:28px;font-weight:700;">${formatRupiah(ticketSub + snackSub)}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button class="btn btn-primary btn-full btn-pill" onclick="navigateTo('pembayaran')">Lanjut ke Pembayaran</button>
+              <button class="btn btn-ghost btn-full btn-pill btn-sm" onclick="state.booking.snacks={};navigateTo('pembayaran');">Lewati Snack</button>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function updateSnackQty(id, delta) {
+      const next = (state.booking.snacks[id] || 0) + delta;
+      if (next <= 0) delete state.booking.snacks[id];
+      else state.booking.snacks[id] = Math.min(next, 10);
+      renderApp();
+    }
+
+    function getSnackSubtotal() {
+      return Object.entries(state.booking.snacks).reduce((sum, [id, qty]) => {
+        const s = SNACKS.find(x => x.id === id);
+        return sum + (s ? s.price * qty : 0);
+      }, 0);
+    }
+
+    /* 7. PEMBAYARAN */
+    function calculateCheckout() {
+      const pricePerSeat = FORMAT_PRICES[state.booking.format] || 50000;
+      const ticketSub = state.booking.seats.length * pricePerSeat;
+      const snackSub = getSnackSubtotal();
+      const serviceFee = state.booking.seats.length * 4000;
+      let discount = 0;
+      if (state.booking.promoCode === 'KALA20') discount = Math.round(ticketSub * 0.2);
+      if (state.booking.promoCode === 'MALAM15') discount = Math.min(15000, ticketSub);
+      const total = Math.max(0, ticketSub + snackSub + serviceFee - discount);
+      return { ticketSub, snackSub, serviceFee, discount, total };
+    }
+
+    function renderPembayaran() {
+      const m = getMovie(state.booking.movieId);
+      const b = getCinema(state.booking.cinemaId);
+      const d = getDateObj(state.booking.dateId);
+      const c = calculateCheckout();
+      const pm = state.booking.paymentMethod;
+
+      return `
+        ${renderStepper(4)}
+        <div class="booking-grid">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <!-- Buyer Form -->
+            <div class="card" style="padding:22px;">
+              <h2 class="font-display" style="font-size:26px;font-weight:700;margin-bottom:14px;">Data Pemesan</h2>
+              <div class="form-group">
+                <label class="form-label" for="buyerName">Nama Lengkap</label>
+                <input id="buyerName" class="form-input" type="text" value="${state.booking.buyerName}" oninput="state.booking.buyerName=this.value" />
+                <div class="form-error" id="errName">Nama lengkap wajib diisi.</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="form-group">
+                  <label class="form-label" for="buyerEmail">Email</label>
+                  <input id="buyerEmail" class="form-input" type="email" value="${state.booking.buyerEmail}" oninput="state.booking.buyerEmail=this.value" />
+                  <div class="form-error" id="errEmail">Masukkan alamat email yang valid.</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="buyerPhone">Nomor WhatsApp</label>
+                  <input id="buyerPhone" class="form-input" type="tel" value="${state.booking.buyerPhone}" oninput="state.booking.buyerPhone=this.value" />
+                  <div class="form-error" id="errPhone">Masukkan nomor WhatsApp yang valid.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Promo Code -->
+            <div class="card" style="padding:22px;">
+              <h2 class="font-display" style="font-size:26px;font-weight:700;margin-bottom:8px;">Kode Promo</h2>
+              <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">Gunakan kode <span class="font-mono" style="color:var(--accent-gold);">KALA20</span> untuk diskon 20% tiket atau <span class="font-mono" style="color:var(--accent-gold);">MALAM15</span> untuk potongan Rp 15.000.</p>
+              <div style="display:flex;gap:10px;">
+                <input id="promoInput" class="form-input font-mono" type="text" placeholder="Masukkan kode promo" value="${state.booking.promoCode}" style="text-transform:uppercase;" />
+                <button class="btn btn-secondary" onclick="applyPromoCode()">Terapkan</button>
+              </div>
+              ${state.booking.promoCode ? `
+                <div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+                  <span class="chip" style="color:#6EE7B7;border-color:rgba(52,211,153,0.3);">Kode ${state.booking.promoCode} aktif</span>
+                  <button class="section-link" style="font-size:12px;" onclick="state.booking.promoCode='';renderApp();">Hapus</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Payment Method -->
+            <div class="card" style="padding:22px;">
+              <h2 class="font-display" style="font-size:26px;font-weight:700;margin-bottom:14px;">Metode Pembayaran</h2>
+
+              <div class="payment-option ${pm === 'QRIS' ? 'active' : ''}" onclick="state.booking.paymentMethod='QRIS';renderApp();">
+                <div style="font-weight:700;font-size:14px;">QRIS</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Instan untuk semua dompet digital dan mobile banking</div>
+              </div>
+
+              <div class="payment-option ${pm === 'Virtual Account' ? 'active' : ''}" onclick="state.booking.paymentMethod='Virtual Account';renderApp();">
+                <div style="font-weight:700;font-size:14px;">Virtual Account</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Transfer melalui ATM atau aplikasi bank</div>
+                ${pm === 'Virtual Account' ? `
+                  <div class="sub-method-grid" onclick="event.stopPropagation()">
+                    ${['BCA', 'Mandiri', 'BNI', 'BRI'].map(bank => `
+                      <button class="sub-method-btn ${state.booking.subMethod === bank ? 'active' : ''}" onclick="state.booking.subMethod='${bank}';renderApp();">${bank}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="payment-option ${pm === 'E-Wallet' ? 'active' : ''}" onclick="state.booking.paymentMethod='E-Wallet';renderApp();">
+                <div style="font-weight:700;font-size:14px;">E-Wallet</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Verifikasi instan langsung dari aplikasi</div>
+                ${pm === 'E-Wallet' ? `
+                  <div class="sub-method-grid" onclick="event.stopPropagation()">
+                    ${['GoPay', 'OVO', 'DANA', 'ShopeePay'].map(ew => `
+                      <button class="sub-method-btn ${state.booking.subMethod === ew ? 'active' : ''}" onclick="state.booking.subMethod='${ew}';renderApp();">${ew}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="payment-option ${pm === 'Kartu Debit / Kredit' ? 'active' : ''}" onclick="state.booking.paymentMethod='Kartu Debit / Kredit';renderApp();">
+                <div style="font-weight:700;font-size:14px;">Kartu Debit / Kredit</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Visa, Mastercard, JCB</div>
+                ${pm === 'Kartu Debit / Kredit' ? `
+                  <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;" onclick="event.stopPropagation()">
+                    <input class="form-input font-mono" placeholder="4532 8810 2291 4402" maxlength="19" />
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                      <input class="form-input font-mono" placeholder="12/28" maxlength="5" />
+                      <input class="form-input font-mono" placeholder="123" maxlength="3" />
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <aside class="card sticky-summary">
+            <div style="font-family:var(--font-display);font-size:24px;font-weight:700;margin-bottom:12px;">Rincian Pembayaran</div>
+            <div style="font-size:13px;margin-bottom:12px;">
+              <div style="font-weight:700;">${m.title}</div>
+              <div style="color:var(--text-secondary);font-size:12px;">${b.name} | ${state.booking.format}</div>
+              <div style="color:var(--text-secondary);font-size:12px;">${d.full} | ${state.booking.time}</div>
+              <div class="font-mono" style="font-size:12px;color:var(--accent-gold);margin-top:4px;">Kursi: ${state.booking.seats.join(', ')}</div>
+            </div>
+            <div style="border-top:1px solid var(--border-hairline);padding:12px 0;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">Subtotal Tiket</span><span class="font-mono">${formatRupiah(c.ticketSub)}</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">Subtotal Snack</span><span class="font-mono">${formatRupiah(c.snackSub)}</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">Biaya Layanan</span><span class="font-mono">${formatRupiah(c.serviceFee)}</span></div>
+              ${c.discount > 0 ? `<div style="display:flex;justify-content:space-between;color:#6EE7B7;"><span>Diskon Promo (${state.booking.promoCode})</span><span class="font-mono">-${formatRupiah(c.discount)}</span></div>` : ''}
+            </div>
+            <div style="border-top:1px solid var(--border-hairline);padding:14px 0;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+              <span style="font-weight:700;">Total Pembayaran</span>
+              <span class="font-display" style="font-size:30px;font-weight:800;">${formatRupiah(c.total)}</span>
+            </div>
+            <button class="btn btn-primary btn-full btn-pill" onclick="submitPayment()">Bayar Sekarang · ${formatRupiah(c.total)}</button>
+          </aside>
+        </div>
+      `;
+    }
+
+    function applyPromoCode() {
+      const val = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (val === 'KALA20' || val === 'MALAM15') {
+        state.booking.promoCode = val;
+        showToast('Kode promo ' + val + ' berhasil diterapkan');
+      } else {
+        state.booking.promoCode = '';
+        showToast('Kode promo tidak valid');
+      }
+      renderApp();
+    }
+
+    function submitPayment() {
+      const nameOk = state.booking.buyerName.trim().length > 1;
+      const emailOk = /\S+@\S+\.\S+/.test(state.booking.buyerEmail);
+      const phoneOk = state.booking.buyerPhone.replace(/\D/g, '').length >= 9;
+
+      document.getElementById('errName').classList.toggle('show', !nameOk);
+      document.getElementById('errEmail').classList.toggle('show', !emailOk);
+      document.getElementById('errPhone').classList.toggle('show', !phoneOk);
+
+      if (!nameOk || !emailOk || !phoneOk) {
+        showToast('Lengkapi data pemesan dengan benar');
+        return;
+      }
+
+      const c = calculateCheckout();
+      const pm = state.booking.paymentMethod;
+      if (pm === 'QRIS') openPaymentQRModal(c.total);
+      else if (pm === 'Virtual Account') openPaymentVAModal(c.total);
+      else openInstantVerificationModal(c.total);
+    }
+
+    function finalizeOrder() {
+      if (paymentTimerInterval) { clearInterval(paymentTimerInterval); paymentTimerInterval = null; }
+      closeModal();
+      const m = getMovie(state.booking.movieId);
+      const b = getCinema(state.booking.cinemaId);
+      const d = getDateObj(state.booking.dateId);
+      const c = calculateCheckout();
+      const code = 'SKL2612' + String(Math.floor(10000 + Math.random() * 89999));
+
+      const snackList = Object.entries(state.booking.snacks).map(([id, qty]) => {
+        const s = SNACKS.find(x => x.id === id);
+        return { name: s.name, qty, price: s.price };
+      });
+
+      const order = {
+        code,
+        movieId: m.id,
+        movieTitle: m.title,
+        cinemaName: b.name,
+        format: state.booking.format,
+        dateFull: d.full,
+        time: state.booking.time,
+        seats: [...state.booking.seats],
+        snacks: snackList,
+        ticketSubtotal: c.ticketSub,
+        snackSubtotal: c.snackSub,
+        serviceFee: c.serviceFee,
+        discount: c.discount,
+        total: c.total,
+        method: state.booking.paymentMethod,
+        status: 'Lunas',
+        createdAt: new Date().toISOString()
+      };
+
+      state.orders.unshift(order);
+      state.booking.lastOrder = order;
+      saveOrders();
+      showToast('Pembayaran berhasil dikonfirmasi');
+      navigateTo('eticket');
+    }
+
+    /* 8. E-TICKET */
+    function renderETicketStubHTML(order) {
+      const m = getMovie(order.movieId);
+      return `
+        <div class="ticket-stub">
+          <div style="padding:26px 26px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+            <div style="width:74px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);flex-shrink:0;">
+              ${renderMoviePosterSVG(m)}
+            </div>
+            <div style="flex:1;min-width:200px;">
+              <span class="badge-status ${order.status === 'Lunas' ? 'badge-paid' : 'badge-done'}" style="margin-bottom:8px;">${order.status}</span>
+              <h2 class="font-display" style="font-size:38px;font-weight:800;line-height:1;">${order.movieTitle}</h2>
+              <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${order.cinemaName} | ${order.format}</div>
+            </div>
+          </div>
+
+          <div class="ticket-tear-line"></div>
+
+          <div style="padding:22px 26px 26px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:220px;display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:13px;">
+              <div>
+                <div style="font-size:11px;color:var(--text-dim);">Kode Booking</div>
+                <div class="font-mono" style="font-weight:600;color:var(--accent-gold);">${order.code}</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--text-dim);">Jadwal</div>
+                <div style="font-weight:600;">${order.dateFull}</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--text-dim);">Jam Tayang</div>
+                <div class="font-mono" style="font-weight:600;">${order.time} WIB</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--text-dim);">Kursi</div>
+                <div class="font-mono" style="font-weight:600;">${order.seats.join(', ')}</div>
+              </div>
+              <div style="grid-column:span 2;">
+                <div style="font-size:11px;color:var(--text-dim);">Snack & Minuman</div>
+                <div>${order.snacks && order.snacks.length > 0 ? order.snacks.map(s => `${s.qty}x ${s.name}`).join(', ') : 'Tanpa snack tambahan'}</div>
+              </div>
+              <div style="grid-column:span 2;">
+                <div style="font-size:11px;color:var(--text-dim);">Total Dibayar</div>
+                <div class="font-display" style="font-size:26px;font-weight:700;">${formatRupiah(order.total)}</div>
+              </div>
+            </div>
+            <div>
+              ${renderQRCodeSVG(order.code, 138)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderETicket() {
+      const order = state.booking.lastOrder || state.orders[0];
+      if (!order) return renderBeranda();
+      return `
+        <div style="text-align:center;margin-bottom:24px;">
+          <h1 class="font-display" style="font-size:40px;font-weight:800;">E-Ticket Siap Digunakan</h1>
+          <p style="font-size:14px;color:var(--text-secondary);">Tunjukkan kode QR ini kepada petugas di pintu masuk studio.</p>
+        </div>
+        ${renderETicketStubHTML(order)}
+        <div class="no-print" style="max-width:660px;margin:22px auto 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+          <button class="btn btn-primary btn-pill" onclick="window.print()">Simpan / Cetak Tiket</button>
+          <button class="btn btn-secondary btn-pill" onclick="copyText('${order.code}', 'Kode booking disalin')">Salin Kode Booking</button>
+          <button class="btn btn-ghost btn-pill" onclick="navigateTo('pesanan')">Lihat Pesanan</button>
+          <button class="btn btn-ghost btn-pill" onclick="navigateTo('beranda')">Pesan Film Lain</button>
+        </div>
+      `;
+    }
+
+    /* 9. PESANAN */
+    function renderPesanan() {
+      const list = state.orders.filter(o => state.ordersTab === 'active' ? o.status === 'Lunas' : o.status === 'Selesai');
+      return `
+        <div class="section-header" style="margin-bottom:20px;">
+          <h1 class="section-title" style="font-size:40px;">Pesanan Saya</h1>
+          <div style="display:flex;gap:8px;">
+            <button class="filter-chip ${state.ordersTab === 'active' ? 'active' : ''}" onclick="state.ordersTab='active';renderApp();">Tiket Aktif</button>
+            <button class="filter-chip ${state.ordersTab === 'history' ? 'active' : ''}" onclick="state.ordersTab='history';renderApp();">Riwayat</button>
+          </div>
+        </div>
+        ${list.length === 0 ? `
+          <div class="card" style="padding:48px 20px;text-align:center;">
+            <div class="font-display" style="font-size:26px;margin-bottom:8px;">Belum Ada Tiket di Tab Ini</div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:18px;">Pilih film favoritmu dan pesan kursi terbaik sekarang.</p>
+            <button class="btn btn-primary btn-pill btn-sm" onclick="navigateTo('beranda')">Cari Film</button>
+          </div>
+        ` : `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${list.map(o => `
+              <div class="card" style="padding:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;cursor:pointer;" onclick="openTicketModal('${o.code}')">
+                <div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+                    <span class="font-display" style="font-size:26px;font-weight:700;">${o.movieTitle}</span>
+                    <span class="badge-status ${o.status === 'Lunas' ? 'badge-paid' : 'badge-done'}">${o.status}</span>
+                  </div>
+                  <div style="font-size:13px;color:var(--text-secondary);">${o.cinemaName} | ${o.dateFull} | ${o.time} WIB | Kursi <span class="font-mono">${o.seats.join(', ')}</span></div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="font-mono" style="font-size:12px;color:var(--accent-gold);margin-bottom:2px;">${o.code}</div>
+                  <div class="font-display" style="font-size:24px;font-weight:700;">${formatRupiah(o.total)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    /* ============================================================
+       MODALS (TRAILER, PAYMENT, E-TICKET)
+       ============================================================ */
+    function openModal(html, wide = false) {
+      const box = document.getElementById('modalBox');
+      box.className = 'modal-box' + (wide ? ' wide' : '');
+      box.innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      if (paymentTimerInterval) { clearInterval(paymentTimerInterval); paymentTimerInterval = null; }
+      if (trailerInterval) { clearInterval(trailerInterval); trailerInterval = null; }
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function openTrailerModal(movieId) {
+      const m = getMovie(movieId);
+      let progress = 12;
+      openModal(`
+        <div style="padding:18px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-hairline);">
+          <div class="font-display" style="font-size:24px;font-weight:700;">Trailer: ${m.title}</div>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Tutup">×</button>
+        </div>
+        <div style="position:relative;aspect-ratio:16/9;background:#09090B;overflow:hidden;">
+          ${renderMoviePosterSVG(m, true)}
+          <div style="position:absolute;inset:0;background:rgba(9,9,11,0.35);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;">
+            <div class="font-display" style="font-size:42px;font-weight:800;letter-spacing:0.06em;">${m.title.toUpperCase()}</div>
+            <div class="font-mono" style="font-size:12px;color:var(--text-secondary);">Pratinjau Storyboard Sinematik</div>
+          </div>
+          <div style="position:absolute;left:16px;right:16px;bottom:14px;">
+            <div style="height:4px;background:rgba(255,255,255,0.22);border-radius:999px;overflow:hidden;">
+              <div id="trailerBar" style="height:100%;width:12%;background:var(--accent-red);transition:width 0.3s linear;"></div>
+            </div>
+          </div>
+        </div>
+      `, true);
+      trailerInterval = setInterval(() => {
+        progress = progress >= 100 ? 0 : progress + 4;
+        const bar = document.getElementById('trailerBar');
+        if (bar) bar.style.width = progress + '%';
+      }, 300);
+    }
+
+    function startCountdown(seconds, elId) {
+      let rem = seconds;
+      const tick = () => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+        const ss = String(rem % 60).padStart(2, '0');
+        el.textContent = `${mm}:${ss}`;
+        if (rem > 0) rem--;
+      };
+      tick();
+      paymentTimerInterval = setInterval(tick, 1000);
+    }
+
+    function openPaymentQRModal(total) {
+      openModal(`
+        <div style="padding:24px;text-align:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span class="font-display" style="font-size:26px;font-weight:700;">Pembayaran QRIS</span>
+            <span class="font-mono" id="payCountdown" style="font-size:13px;color:var(--accent-gold);">14:59</span>
+          </div>
+          <div style="display:flex;justify-content:center;margin:18px 0;">${renderQRCodeSVG('QRIS_' + total + '_' + Date.now(), 184)}</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Total Pembayaran</div>
+          <div class="font-display" style="font-size:34px;font-weight:800;margin-bottom:18px;">${formatRupiah(total)}</div>
+          <button class="btn btn-primary btn-full btn-pill" onclick="finalizeOrder()">Saya Sudah Bayar</button>
+        </div>
+      `);
+      startCountdown(899, 'payCountdown');
+    }
+
+    function openPaymentVAModal(total) {
+      const vaNum = '8801081288991234';
+      openModal(`
+        <div style="padding:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span class="font-display" style="font-size:26px;font-weight:700;">Virtual Account ${state.booking.subMethod}</span>
+            <span class="font-mono" id="payCountdown" style="font-size:13px;color:var(--accent-gold);">14:59</span>
+          </div>
+          <div class="card-nested" style="padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div>
+              <div style="font-size:11px;color:var(--text-dim);">Nomor Virtual Account</div>
+              <div class="font-mono" style="font-size:18px;font-weight:600;color:var(--accent-gold);">${vaNum}</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="copyText('${vaNum}','Nomor Virtual Account disalin')">Salin</button>
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;line-height:1.6;">
+            1. Buka aplikasi mobile banking ${state.booking.subMethod}.<br/>
+            2. Pilih menu Transfer ke Virtual Account.<br/>
+            3. Masukkan nomor di atas dan konfirmasi nominal ${formatRupiah(total)}.
+          </div>
+          <button class="btn btn-primary btn-full btn-pill" onclick="finalizeOrder()">Saya Sudah Bayar</button>
+        </div>
+      `);
+      startCountdown(899, 'payCountdown');
+    }
+
+    function openInstantVerificationModal(total) {
+      openModal(`
+        <div style="padding:36px 24px;text-align:center;">
+          <div class="font-display" style="font-size:28px;font-weight:700;margin-bottom:8px;">Memverifikasi Pembayaran</div>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Menghubungkan ke ${state.booking.paymentMethod} sebesar ${formatRupiah(total)}</p>
+          <div style="height:6px;background:var(--bg-surface-2);border-radius:999px;overflow:hidden;">
+            <div id="verifyBar" style="height:100%;width:15%;background:var(--accent-red);transition:width 1s ease;"></div>
+          </div>
+        </div>
+      `);
+      setTimeout(() => {
+        const bar = document.getElementById('verifyBar');
+        if (bar) bar.style.width = '100%';
+      }, 60);
+      setTimeout(() => finalizeOrder(), 1200);
+    }
+
+    function openTicketModal(code) {
+      const order = state.orders.find(o => o.code === code);
+      if (!order) return;
+      openModal(`
+        <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-hairline);">
+          <span class="font-mono" style="font-size:12px;color:var(--text-secondary);">${order.code}</span>
+          <button class="icon-btn" onclick="closeModal()">×</button>
+        </div>
+        <div style="padding:18px;">${renderETicketStubHTML(order)}</div>
+      `, true);
+    }
+
+    /* ============================================================
+       SEARCH, POPOVER, MOBILE MENU, SCROLL & KEYBOARD
+       ============================================================ */
+    function handleGlobalSearch(val) {
+      state.searchQuery = val;
+      const dd = document.getElementById('searchDropdown');
+      if (!dd) return;
+      const q = val.trim().toLowerCase();
+      if (!q) { dd.classList.remove('open'); return; }
+      const hits = MOVIES.filter(m => m.title.toLowerCase().includes(q) || m.director.toLowerCase().includes(q));
+      if (hits.length === 0) {
+        dd.innerHTML = `<div style="padding:12px;font-size:13px;color:var(--text-secondary);">Tidak ada hasil untuk "${val}"</div>`;
+      } else {
+        dd.innerHTML = hits.map(m => `
+          <button class="search-result-item" onclick="navigateTo('detail', {movieId:'${m.id}'})">
+            <div style="width:34px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;flex-shrink:0;">${renderMoviePosterSVG(m)}</div>
+            <div>
+              <div style="font-weight:600;font-size:13px;">${m.title}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${m.director} | ${m.duration}</div>
+            </div>
+          </button>
+        `).join('');
+      }
+      dd.classList.add('open');
+    }
+
+    function toggleAccountPopover(e) {
+      e.stopPropagation();
+      saveWatchlist();
+      document.getElementById('accountPopover').classList.toggle('open');
+    }
+    function closeAccountPopover() {
+      document.getElementById('accountPopover').classList.remove('open');
+    }
+    function toggleMobileNav() {
+      document.getElementById('mobileNavDrawer').classList.toggle('open');
+    }
+    function closeMobileNav() {
+      document.getElementById('mobileNavDrawer').classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#accountPopover') && !e.target.closest('#accountBtn')) closeAccountPopover();
+      const dd = document.getElementById('searchDropdown');
+      if (dd && !e.target.closest('.search-wrap')) dd.classList.remove('open');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); closeAccountPopover(); }
+    });
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('siteHeader').classList.toggle('scrolled', window.scrollY > 12);
+    });
+
+    // Boot
+    renderApp();
+</script>
+<script src="script.js"></script>
+</body>
+</html>
