@@ -2,7 +2,7 @@
 
 **MyVie (MyMovie)** adalah prototipe pemesanan tiket bioskop berbasis web: pengunjung bisa melihat film yang sedang tayang, memilih bioskop dan jadwal, menentukan kursi, mengisi data pemesan, menyelesaikan pembayaran tiruan, lalu langsung mendapatkan e-tiket dengan kode QR — **tanpa membuat akun**.
 
-Antarmuka sepenuhnya berbahasa Indonesia dengan arah desain editorial *cinema-program*: latar kertas hangat, tinta hitam, aksen merah bata, tipografi serif display (Fraunces), grotesk UI (Archivo), dan monospace data (IBM Plex Mono).
+Antarmuka sepenuhnya berbahasa Indonesia dengan tema bioskop gelap yang mengikuti tampilan situs SINEKALA di folder arsip: latar obsidian `#09090B` dengan pendar merah, permukaan kartu `#141417` bergaris tipis, aksen merah `#E53B30` dan emas `#EBB328`, tipografi display kapital **Barlow Condensed**, teks **Hanken Grotesk**, dan data **IBM Plex Mono**. Pola hero sorotan utama, dua kartu info/pemesanan, grid film, banner BIOSKOP, denah kursi gelap, dan e-tiket berperforasi diadaptasi dari arsip tersebut — bukan tampilan editorial kertas.
 
 - **Situs produksi:** <https://myvie-tawny.vercel.app>
 - **Repositori:** <https://github.com/ZeehtRx/MyVie>
@@ -36,7 +36,7 @@ Antarmuka sepenuhnya berbahasa Indonesia dengan arah desain editorial *cinema-pr
 Beranda → Detail film & jadwal → Pemesanan → Pilih kursi → Data pemesan & pembayaran tiruan → E-tiket
 ```
 
-1. **Beranda (`/`)** menampilkan film unggulan, daftar film sedang tayang beserta jam tayang hari ini di bioskop pertama kota terpilih, dan film yang segera tayang.
+1. **Beranda (`/`)** menampilkan baris tanggal/kota/pencarian, banner **Sorotan Utama** (slide film terpopuler dengan tombol sebelumnya/berikutnya), dua kartu info + pemesanan film sorotan, grid film **Sedang Tayang** beserta jam tayang hari ini di bioskop pertama kota terpilih, grid **Segera Hadir**, dan banner **BIOSKOP**.
 2. **Detail film (`/film/[id]`)** memuat sinopsis, durasi, genre, rating, sutradara, pemain, trailer (dimuat setelah tombol putar ditekan), serta pemilih **tanggal, bioskop, format, dan jam**.
 3. **Halaman pemesanan (`/pesan/[id]`)** memvalidasi ulang jadwal di server (harus masih dalam jendela pemesanan dan belum lewat), lalu menampilkan denah kursi.
 4. **Langkah 1 — pilih kursi:** maksimal 6 kursi per transaksi. Kursi terisi berasal dari simulasi deterministik ditambah kursi yang sudah dipesan dari browser yang sama.
@@ -55,7 +55,7 @@ Tidak ada langkah login, registrasi, verifikasi email, atau sesi pengguna.
 - **Jadwal bioskop simulasi** — 8 bioskop fiktif (2 per kota) × 4 studio, jendela pemesanan 5 hari ke depan menurut waktu Jakarta (WIB).
 - **Denah kursi interaktif** — 8 baris (A–H) × 10 kursi dalam blok 3-4-3, status tersedia/dipilih/terisi, batas maksimal 6 kursi, dan pengumuman aksesibel untuk pembaca layar.
 - **Pembayaran tiruan** — tiga metode dengan simulasi proses ±1,4 detik; tidak ada gateway pembayaran.
-- **E-tiket + QR + cetak** — kode booking acak `MV-XXXXXX`, QR yang mengarah ke halaman tiket, tata letak tiket dengan perforasi dan gaya cetak khusus (`@media print`).
+- **E-tiket + QR + cetak** — kode booking acak `MV-XXXXXX`, QR yang mengarah ke halaman tiket, kartu tiket gelap berperforasi (notch bundar + garis putus-putus) dengan gaya cetak khusus (`@media print`).
 - **Tiket tersimpan lokal** — `localStorage` (`myvie.bookings.v1`), tanpa akun dan tanpa basis data.
 - **Draf data pemesan** — nama, nomor, email, dan metode pembayaran dipulihkan dari `sessionStorage` bila halaman dimuat ulang di tab yang sama.
 - **Aksesibilitas & responsif** — skip link, landmark dan label ARIA, fokus terlihat, `prefers-reduced-motion`, serta tata letak seluler dengan bilah ringkasan lengket di bawah.
@@ -68,7 +68,7 @@ Tidak ada langkah login, registrasi, verifikasi email, atau sesi pengguna.
 
 | Rute | Jenis | Keterangan |
 | --- | --- | --- |
-| `/` | Server (dinamis) | Beranda: film unggulan, cara pesan, jadwal hari ini, segera tayang. |
+| `/` | Server (dinamis) + klien | Beranda: banner sorotan utama, kartu info & pemesanan, jadwal hari ini, segera tayang, banner BIOSKOP. |
 | `/film/[id]` | Server (dinamis) | Detail film, trailer, pemilih tanggal/bioskop/jam. |
 | `/cari?q=` | Server (dinamis) | Pencarian film TMDB; saat kosong menampilkan saran film sedang tayang. |
 | `/pesan/[id]?bioskop=&tgl=&jam=&studio=` | Server (dinamis) + klien | Alur pemesanan dua langkah. Parameter jadwal divalidasi ulang di server. |
@@ -76,7 +76,7 @@ Tidak ada langkah login, registrasi, verifikasi email, atau sesi pengguna.
 | `/tiket/[kode]?baru=1` | Server + klien | E-tiket individual; `baru=1` menampilkan banner keberhasilan. |
 | `/icon.svg` | Statis | Favicon aplikasi. |
 
-Komponen klien utama: `SiteHeader`, `CitySelect`, `SearchForm`, `Trailer`, `ShowtimePicker`, `BookingFlow`, `TicketsList`, dan `TicketView`.
+Komponen interaktif utama: `SiteHeader`, `CitySelect`, `HeroSpotlight`, `ShowtimePicker`, `BookingFlow`, `Trailer`, `TicketsList`, dan `TicketView`.
 
 ---
 
@@ -87,7 +87,8 @@ Komponen klien utama: `SiteHeader`, `CitySelect`, `SearchForm`, `Trailer`, `Show
 | Framework | [Next.js 16.5.3](https://nextjs.org/) (App Router, React Server Components, Turbopack) |
 | UI | React 19.3.1, TypeScript 5.9 (strict) |
 | Gaya | Tailwind CSS v4 (`@tailwindcss/postcss`) dengan token desain di `app/globals.css` |
-| Font | `next/font/google`: Fraunces (display), Archivo (UI), IBM Plex Mono (data) |
+| Font | `next/font/google`: Barlow Condensed (display), Hanken Grotesk (UI), IBM Plex Mono (data) |
+| Tema visual | Tema bioskop gelap yang diadaptasi dari arsip SINEKALA: obsidian, pendar merah, aksen merah/emas, kartu & pil membulat, grain film halus |
 | QR | `qrcode.react` ^4.2.0 (`QRCodeSVG`) |
 | Data film | TMDB API v3 (dipanggil dari server saja) |
 | Hosting | Vercel |
@@ -98,6 +99,7 @@ Catatan implementasi:
 - **Tidak ada basis data, ORM, autentikasi, atau SDK pembayaran.**
 - Semua halaman yang memanggil TMDB ditandai `export const dynamic = "force-dynamic"` agar build tidak bergantung pada koneksi/key TMDB dan jadwal mengikuti tanggal berjalan.
 - Layout akar membaca cookie kota, sehingga rute dirender per permintaan.
+- **Tema** berpusat di `app/globals.css`: token warna/radius/font di `@theme inline`, kelas komponen (header, hero, kartu film, pill tanggal/jam, denah kursi, e-tiket, footer), animasi kecil, `prefers-reduced-motion`, dan aturan cetak tiket terang. Latar memakai gradien radial merah tua `body` plus lapisan `.film-grain` halus; aksen emas dipakai untuk badge rating, harga, kursi terpilih, dan total.
 
 ---
 
@@ -120,12 +122,14 @@ Catatan implementasi:
 │       ├── page.tsx            # Daftar tiket saya
 │       └── [kode]/page.tsx     # E-tiket
 ├── components/
-│   ├── site-header.tsx         # Navigasi utama (klien, menu seluler)
-│   ├── site-footer.tsx         # Footer + atribusi TMDB
-│   ├── city-select.tsx         # Pemilih kota (cookie + refresh)
-│   ├── search-form.tsx         # Form pencarian
-│   ├── showtime-picker.tsx     # Tab tanggal, kartu bioskop, chip jam
-│   ├── booking-flow.tsx        # Denah kursi, form pemesan, ringkasan pesanan
+│   ├── site-header.tsx         # Navigasi pil utama (klien, menu seluler)
+│   ├── site-footer.tsx         # Footer gelap ringkas + atribusi TMDB
+│   ├── hero-spotlight.tsx      # Banner sorotan utama + kartu info/pemesanan (klien)
+│   ├── city-select.tsx         # Pemilih kota berbentuk pil (cookie + refresh)
+│   ├── search-form.tsx         # Form pencarian pil membulat
+│   ├── showtime-picker.tsx     # Pil tanggal, kartu bioskop, chip jam
+│   ├── booking-stepper.tsx     # Indikator tahap pemesanan
+│   ├── booking-flow.tsx        # Denah kursi gelap, form pemesan, ringkasan pesanan
 │   ├── tickets-list.tsx        # Daftar tiket (localStorage)
 │   ├── ticket-view.tsx         # Tampilan e-tiket + QR + cetak
 │   ├── poster.tsx              # Gambar poster dengan fallback

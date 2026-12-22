@@ -1,14 +1,15 @@
-import { Search } from "@/components/icons";
+import { ArrowRight, Search } from "@/components/icons";
+import { cn } from "@/lib/format";
 
-export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
+type SearchFormProps = {
+  defaultValue?: string;
+  className?: string;
+};
+
+export function SearchForm({ defaultValue = "", className }: SearchFormProps) {
   return (
-    <form
-      action="/cari"
-      method="get"
-      role="search"
-      className="mt-8 flex max-w-2xl items-center border-b-2 border-ink transition-colors focus-within:border-accent"
-    >
-      <Search className="ml-1 h-5 w-5 shrink-0 text-ink-soft" />
+    <form action="/cari" method="get" role="search" className={cn("search-pill", className)}>
+      <Search className="search-icon" aria-hidden="true" />
       <label htmlFor="q" className="sr-only">
         Judul film
       </label>
@@ -17,13 +18,13 @@ export function SearchForm({ defaultValue = "" }: { defaultValue?: string }) {
         name="q"
         type="search"
         defaultValue={defaultValue}
-        placeholder="Ketik judul film…"
+        placeholder="Cari judul film..."
         autoComplete="off"
         maxLength={80}
-        className="min-w-0 flex-1 appearance-none border-0 bg-transparent px-3 py-3.5 text-base text-ink placeholder:text-ink-faint focus:outline-none sm:text-lg"
+        className="search-input"
       />
-      <button type="submit" className="btn btn-ink my-1.5 shrink-0">
-        Cari
+      <button type="submit" className="search-submit" aria-label="Cari film">
+        <ArrowRight className="h-4 w-4" />
       </button>
     </form>
   );

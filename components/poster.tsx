@@ -24,10 +24,10 @@ export function Poster({
       <div
         role="img"
         aria-label={`Poster ${title} belum tersedia`}
-        className={cn("flex h-full w-full flex-col justify-between bg-ink p-2.5 text-paper-light sm:p-3", className)}
+        className={cn("poster-fallback flex h-full w-full flex-col justify-between p-2.5 text-mist sm:p-3", className)}
       >
-        <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-paper-light/50">MyVie</span>
-        <span className="line-clamp-4 font-display text-base font-medium italic leading-[1.05] sm:text-lg">{title}</span>
+        <span className="font-mono text-[9px] font-medium tracking-[0.2em] text-mist/50 uppercase">MyVie</span>
+        <span className="line-clamp-4 font-display text-lg leading-[1.05] font-bold uppercase sm:text-xl">{title}</span>
       </div>
     );
   }
@@ -42,7 +42,6 @@ export function Poster({
       height={750}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
-      fetchPriority={priority ? "high" : "auto"}
       className={cn("h-full w-full object-cover", className)}
     />
   );

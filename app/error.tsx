@@ -10,22 +10,24 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <main className="container-x flex min-h-[62vh] max-w-3xl flex-col justify-center py-16">
-      <p className="eyebrow">Katalog sedang gangguan</p>
-      <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.03em] sm:text-6xl">
-        Film belum bisa <em className="font-light">dimuat.</em>
-      </h1>
-      <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-        TMDB sedang tidak dapat diakses atau koneksi terputus. Coba lagi beberapa saat lagi — tidak perlu memuat ulang
-        seluruh browser.
-      </p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <button type="button" onClick={reset} className="btn btn-accent">
-          Coba lagi <ArrowRight className="h-4 w-4" />
-        </button>
-        <Link href="/" className="btn btn-outline">
-          Ke beranda
-        </Link>
+    <main className="container-x flex min-h-[62vh] max-w-3xl flex-col justify-center py-14">
+      <div className="card px-6 py-9 sm:px-9 sm:py-10">
+        <p className="eyebrow mb-3">Katalog sedang gangguan</p>
+        <h1 className="font-display text-[42px] leading-[0.95] font-extrabold uppercase sm:text-5xl">
+          Film belum bisa dimuat.
+        </h1>
+        <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted">
+          TMDB sedang tidak dapat diakses atau koneksi terputus. Coba lagi beberapa saat lagi — tidak perlu memuat
+          ulang seluruh browser.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <button type="button" onClick={reset} className="btn btn-primary btn-pill">
+            Coba lagi <ArrowRight className="h-4 w-4" />
+          </button>
+          <Link href="/" className="btn btn-secondary btn-pill">
+            Ke beranda
+          </Link>
+        </div>
       </div>
     </main>
   );

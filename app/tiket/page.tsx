@@ -8,17 +8,19 @@ export const metadata: Metadata = {
 
 export default function TicketsPage() {
   return (
-    <main className="container-x py-10 lg:py-14">
-      <p className="eyebrow">
-        <span className="text-accent">04</span> / E-tiket
-      </p>
-      <h1 className="mt-3 font-display text-5xl font-semibold leading-[0.92] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
-        Tiket <em className="font-light">Saya</em>
-      </h1>
-      <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-        Semua e-tiket yang pernah dipesan di browser ini. Tanpa akun, daftar ini tidak tersinkron ke perangkat lain.
-      </p>
-      <TicketsList />
+    <main className="pb-6">
+      <div className="container-x">
+        <div className="section-header mb-3 items-end">
+          <div>
+            <p className="eyebrow mb-2">E-tiket</p>
+            <h1 className="section-title text-[42px] sm:text-[48px]">Tiket Saya</h1>
+          </div>
+        </div>
+        <p className="max-w-xl text-[15px] leading-relaxed text-muted">
+          Semua e-tiket yang pernah dipesan di browser ini. Tanpa akun, daftar ini tidak tersinkron ke perangkat lain.
+        </p>
+        <TicketsList />
+      </div>
     </main>
   );
 }

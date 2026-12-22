@@ -73,30 +73,22 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
   if (!showtime || !cinema) {
     const isNotScheduled = !nowPlayingIds.has(movie.id);
     return (
-      <main className="container-x py-14 lg:py-20">
-        <div className="mx-auto max-w-xl">
-          <p className="eyebrow">Pemesanan tiket</p>
-          <h1 className="mt-3 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.03em] sm:text-6xl">
-            {isNotScheduled ? (
-              <>
-                Tiket belum <em className="font-light">tersedia.</em>
-              </>
-            ) : (
-              <>
-                Jadwal tidak <em className="font-light">tersedia.</em>
-              </>
-            )}
+      <main className="container-x py-12 lg:py-16">
+        <div className="card mx-auto max-w-xl px-6 py-9 sm:px-9">
+          <p className="eyebrow mb-3">Pemesanan tiket</p>
+          <h1 className="text-balance font-display text-[42px] leading-[0.95] font-extrabold uppercase sm:text-5xl">
+            {isNotScheduled ? "Tiket belum tersedia." : "Jadwal tidak tersedia."}
           </h1>
-          <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">
+          <p className="mt-4 text-[15px] leading-relaxed text-muted">
             {isNotScheduled
               ? "Film ini belum masuk daftar sedang tayang, jadi belum bisa dipesan. Lihat film lain yang jadwalnya sudah tersedia."
               : "Jadwal yang kamu buka sudah lewat, tidak lengkap, atau bukan bagian dari program yang berlaku. Pilih ulang jadwal dari halaman film."}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={`/film/${movie.id}#jadwal`} className="btn btn-accent">
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href={`/film/${movie.id}#jadwal`} className="btn btn-primary btn-pill">
               Pilih jadwal lain <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/#tayang" className="btn btn-outline">
+            <Link href="/#tayang" className="btn btn-secondary btn-pill">
               Film sedang tayang
             </Link>
           </div>
@@ -109,7 +101,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
   const scheduleKey = buildScheduleKey(movie.id, cinema.id, showtime.date, showtime.time, showtime.studioId);
 
   return (
-    <main className="container-x pt-6 pb-16 lg:pt-8 lg:pb-20">
+    <main className="container-x pt-5 pb-16 lg:pt-7 lg:pb-20">
       <BookingFlow
         movie={{
           id: movie.id,

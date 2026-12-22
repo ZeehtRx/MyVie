@@ -1,21 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Archivo, Fraunces, IBM_Plex_Mono } from "next/font/google";
+import { Barlow_Condensed, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCityFromCookies } from "@/lib/city-server";
 
-const fraunces = Fraunces({
+const barlow = Barlow_Condensed({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  weight: ["600", "700", "800"],
+  variable: "--font-barlow",
   display: "swap",
-  style: ["normal", "italic"],
 });
 
-const archivo = Archivo({
+const hanken = Hanken_Grotesk({
   subsets: ["latin"],
-  variable: "--font-archivo",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-hanken",
   display: "swap",
 });
 
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f1ebdd",
+  themeColor: "#09090b",
   width: "device-width",
   initialScale: 1,
 };
@@ -55,8 +56,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const city = await getCityFromCookies();
 
   return (
-    <html lang="id" className={`${fraunces.variable} ${archivo.variable} ${plexMono.variable}`}>
-      <body className="min-h-screen bg-paper font-sans text-ink antialiased">
+    <html lang="id" className={`${barlow.variable} ${hanken.variable} ${plexMono.variable}`}>
+      <body className="min-h-screen bg-obsidian font-sans text-mist antialiased">
+        <div className="film-grain" aria-hidden="true" />
         <a href="#konten" className="skip-link">
           Langsung ke konten
         </a>

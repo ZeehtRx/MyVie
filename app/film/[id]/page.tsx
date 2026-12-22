@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "@/components/icons";
+import { ArrowLeft, ArrowRight, Play } from "@/components/icons";
 import { Poster } from "@/components/poster";
 import { ShowtimePicker } from "@/components/showtime-picker";
 import { TmdbNotice } from "@/components/tmdb-notice";
@@ -9,13 +9,13 @@ import { Trailer } from "@/components/trailer";
 import { getCityFromCookies } from "@/lib/city-server";
 import { getCinemasByCity, getCityName } from "@/lib/cinemas";
 import {
-  cn,
   formatDateLong,
   formatRuntime,
   formatVote,
   formatYear,
   todayJakarta,
 } from "@/lib/format";
+import { backdropSrcSet, backdropUrl } from "@/lib/images";
 import { getBookingDates, getShowtimesForDay, isShowtimePast, type Showtime } from "@/lib/schedule";
 import {
   getMovie,
@@ -109,111 +109,135 @@ export default async function MoviePage({ params }: MoviePageProps) {
   const statusLabel = isNowPlaying ? "Sedang tayang" : isUpcoming ? "Segera tayang" : "Tidak sedang tayang";
 
   return (
-    <main className="pb-4">
-      <div className="container-x flex items-center justify-between gap-4 pt-6">
-        <Link href="/" className="text-link inline-flex items-center gap-1.5 text-sm">
-          <ArrowLeft className="h-4 w-4" /> Beranda
-        </Link>
-        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-soft">Detail film</p>
-      </div>
+    <main className="pb-6">
+      <div className="container-x">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/" className="btn btn-ghost btn-sm btn-pill">
+            <ArrowLeft className="h-4 w-4" /> Beranda
+          </Link>
+          <p className="font-mono text-[10px] font-medium tracking-[0.16em] text-dim uppercase">Detail film</p>
+        </div>
 
-      <article>
-        <header className="container-x pt-7 pb-12 lg:pt-10 lg:pb-16">
-          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-[150px_minmax(0,1fr)] lg:grid-cols-12 lg:gap-x-12">
-            <div className="self-start sm:row-span-2 lg:col-span-4 xl:col-span-3">
-              <div className="relative ml-2 mt-2 w-[112px] sm:ml-2.5 sm:mt-2.5 sm:w-full">
-                <div className="absolute -top-2.5 -left-2.5 h-full w-full border border-ink/70" aria-hidden="true" />
-                <div className="relative aspect-[2/3] overflow-hidden border border-ink bg-paper-deep">
-                  <Poster
-                    path={movie.poster_path}
-                    title={movie.title}
-                    priority
-                    sizes="(min-width: 1024px) 320px, 150px, 112px"
+        <article>
+          <header className="mt-4 mb-7">
+            <div className="card overflow-hidden">
+              <div className="relative h-[180px] sm:h-[260px]">
+                {movie.backdrop_path ? (
+                  <img
+                    src={backdropUrl(movie.backdrop_path, "w1280")}
+                    srcSet={backdropSrcSet(movie.backdrop_path)}
+                    sizes="(min-width: 1240px) 1200px, 100vw"
+                    alt={`Still film ${movie.title}`}
+                    width={1280}
+                    height={720}
+                    fetchPriority="high"
+                    className="h-full w-full object-cover"
                   />
+                ) : (
+                  <div className="hero-artwork" aria-hidden="true" />
+                )}
+                <div
+                  className="absolute inset-0"
+                  style={{ background: "linear-gradient(180deg, rgba(9,9,11,0.2) 0%, #141417 100%)" }}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="relative z-10 -mt-[70px] flex flex-wrap gap-6 px-5 pb-6 sm:px-7 sm:pb-7">
+                <div className="w-[112px] shrink-0 self-start overflow-hidden rounded-xl border border-strong bg-surface-2 sm:w-[140px]">
+                  <div className="aspect-[2/3]">
+                    <Poster
+                      path={movie.poster_path}
+                      title={movie.title}
+                      priority
+                      sizes="(min-width: 640px) 140px, 112px"
+                    />
+                  </div>
+                </div>
+
+                <div className="min-w-[240px] flex-1">
+                  <div className="mb-2.5 flex flex-wrap items-center gap-2">
+                    {isNowPlaying ? (
+                      <span className="badge-status badge-paid">{statusLabel}</span>
+                    ) : (
+                      <span className="badge-done badge-status">{statusLabel}</span>
+                    )}
+                    {movie.vote_average > 0 ? (
+                      <span className="badge-imdb">TMDB {formatVote(movie.vote_average)}</span>
+                    ) : null}
+                    {certification ? <span className="badge-age">Usia {certification}</span> : null}
+                    {movie.runtime ? <span className="chip">{formatRuntime(movie.runtime)}</span> : null}
+                    {genres.map((genre) => (
+                      <span key={genre} className="chip">
+                        {genre}
+                      </span>
+                    ))}
+                  </div>
+
+                  <h1 className="text-balance font-display text-[38px] leading-[0.98] font-extrabold uppercase sm:text-[48px]">
+                    {movie.title}
+                  </h1>
+
+                  {movie.tagline ? (
+                    <p className="mt-2 text-sm leading-relaxed text-muted italic">{movie.tagline}</p>
+                  ) : null}
+                  {movie.original_title && movie.original_title !== movie.title ? (
+                    <p className="mt-1.5 font-mono text-[10px] font-medium tracking-[0.12em] text-dim uppercase">
+                      Judul asli: {movie.original_title}
+                    </p>
+                  ) : null}
+
+                  <p className="mt-3.5 max-w-3xl text-sm leading-relaxed whitespace-pre-line text-muted">
+                    {movie.overview?.trim() || "Sinopsis belum tersedia untuk film ini."}
+                  </p>
+
+                  <div className="mt-5 mb-5 flex flex-wrap items-center gap-2.5">
+                    {trailer ? (
+                      <Link href="#trailer" className="btn btn-primary btn-pill">
+                        <Play className="h-[15px] w-[15px]" /> Tonton Trailer
+                      </Link>
+                    ) : null}
+                    {isNowPlaying ? (
+                      <Link href="#jadwal" className="btn btn-secondary btn-pill">
+                        Pilih Jadwal <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    ) : (
+                      <Link href="/#tayang" className="btn btn-primary btn-pill">
+                        Film Sedang Tayang <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    )}
+                  </div>
+
+                  <dl className="grid grid-cols-2 gap-4 border-t border-hairline pt-4 text-[13px] sm:grid-cols-4">
+                    <div className="min-w-0">
+                      <dt className="text-[11px] text-dim">Sutradara</dt>
+                      <dd className="mt-0.5 font-semibold text-mist">{director ?? "—"}</dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-[11px] text-dim">Pemeran</dt>
+                      <dd className="mt-0.5 line-clamp-3 font-semibold text-mist">
+                        {cast.length ? cast.join(", ") : "—"}
+                      </dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-[11px] text-dim">Rilis</dt>
+                      <dd className="mt-0.5 font-semibold text-mist">{releaseLabel}</dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-[11px] text-dim">Rating TMDB</dt>
+                      <dd className="mt-0.5 font-semibold text-gold">
+                        {formatVote(movie.vote_average)}
+                        {movie.vote_average > 0 ? <span className="font-normal text-dim"> /10</span> : null}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
               </div>
             </div>
+          </header>
 
-            <div className="min-w-0 lg:col-span-8 xl:col-span-9">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={cn(
-                    "inline-flex items-center border px-2.5 py-1 font-mono text-[10px] font-medium uppercase leading-none tracking-[0.14em]",
-                    isNowPlaying ? "border-ink bg-ink text-paper-light" : "border-ink/30 text-ink-soft",
-                  )}
-                >
-                  {statusLabel}
-                </span>
-                {certification ? (
-                  <span className="inline-flex items-center border border-ink/30 px-2.5 py-1 font-mono text-[10px] font-medium uppercase leading-none tracking-[0.14em] text-ink-soft">
-                    Usia {certification}
-                  </span>
-                ) : null}
-              </div>
-
-              <h1 className="mt-4 text-balance font-display text-[clamp(1.9rem,8vw,2.75rem)] font-semibold leading-[0.94] tracking-[-0.03em] lg:mt-5 lg:text-[clamp(2.75rem,5vw,4.6rem)]">
-                {movie.title}
-              </h1>
-
-              {movie.tagline ? (
-                <p className="mt-3 font-display text-lg italic leading-snug text-ink-soft sm:text-xl">{movie.tagline}</p>
-              ) : null}
-
-              {movie.original_title && movie.original_title !== movie.title ? (
-                <p className="mt-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint">
-                  Judul asli: {movie.original_title}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="min-w-0 sm:col-start-2 lg:col-span-8 lg:col-start-5 xl:col-span-9 xl:col-start-4">
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:grid-cols-4">
-                <div>
-                  <dt className="eyebrow">Tanggal rilis</dt>
-                  <dd className="mt-2 text-sm font-medium leading-snug">{releaseLabel}</dd>
-                </div>
-                <div>
-                  <dt className="eyebrow">Durasi</dt>
-                  <dd className="mt-2 text-sm font-medium leading-snug">{formatRuntime(movie.runtime)}</dd>
-                </div>
-                <div>
-                  <dt className="eyebrow">Genre</dt>
-                  <dd className="mt-2 text-sm font-medium leading-snug">{genres.length ? genres.join(", ") : "—"}</dd>
-                </div>
-                <div>
-                  <dt className="eyebrow">Rating TMDB</dt>
-                  <dd className="mt-2 text-sm font-medium leading-snug">
-                    {formatVote(movie.vote_average)}
-                    {movie.vote_average > 0 ? <span className="font-normal text-ink-faint"> /10</span> : null}
-                  </dd>
-                </div>
-              </dl>
-
-              <p className="mt-6 max-w-3xl text-[15px] leading-[1.8] whitespace-pre-line text-ink-soft">
-                {movie.overview?.trim() || "Sinopsis belum tersedia untuk film ini."}
-              </p>
-
-              <dl className="mt-7 grid gap-3 text-sm">
-                <div className="flex gap-4">
-                  <dt className="w-[84px] shrink-0 pt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint">
-                    Sutradara
-                  </dt>
-                  <dd className="min-w-0 flex-1">{director ?? "—"}</dd>
-                </div>
-                <div className="flex gap-4">
-                  <dt className="w-[84px] shrink-0 pt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint">
-                    Pemain
-                  </dt>
-                  <dd className="min-w-0 flex-1">{cast.length ? cast.join(", ") : "—"}</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-        </header>
-
-        {isNowPlaying ? (
-          <section id="jadwal" className="scroll-mt-20 border-t border-ink bg-paper-light/70" aria-labelledby="jadwal-heading">
-            <div className="container-x py-12 lg:py-16">
+          {isNowPlaying ? (
+            <section id="jadwal" className="scroll-mt-24" aria-labelledby="jadwal-heading">
               <ShowtimePicker
                 movieId={movie.id}
                 dates={dates}
@@ -223,58 +247,41 @@ export default async function MoviePage({ params }: MoviePageProps) {
                 cityName={cityName}
                 schedule={schedule}
               />
-            </div>
-          </section>
-        ) : (
-          <section className="border-t border-ink">
-            <div className="container-x py-10 lg:py-12">
-              <div className="flex flex-col gap-6 border border-ink/25 bg-paper-light px-5 py-7 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-8">
-                <div className="max-w-xl">
-                  <p className="eyebrow">{isUpcoming ? "Tiket belum dijual" : "Tidak sedang tayang"}</p>
-                  <h2 className="mt-3 font-display text-3xl font-semibold leading-[1] tracking-[-0.025em] sm:text-4xl">
-                    {isUpcoming ? (
-                      <>
-                        Tayang mulai <em className="font-light">{releaseLabel}.</em>
-                      </>
-                    ) : (
-                      <>
-                        Film ini sedang <em className="font-light">tidak tayang.</em>
-                      </>
-                    )}
-                  </h2>
-                  <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
-                    {isUpcoming
-                      ? "Film ini baru bisa dipesan setelah masuk daftar sedang tayang di program MyVie. Sementara itu, lihat film lain yang jadwalnya sudah tersedia."
-                      : "Film ini tidak tercantum di daftar sedang tayang MyVie, jadi tiketnya belum bisa dipesan. Pilih film lain yang masih berjadwal."}
-                  </p>
-                </div>
-                <Link href="/#tayang" className="btn btn-accent shrink-0 self-start sm:self-auto">
+            </section>
+          ) : (
+            <section aria-label="Status penayangan">
+              <div className="card px-5 py-9 text-center sm:px-9 sm:py-10">
+                <p className="eyebrow mb-2">{isUpcoming ? "Tiket belum dijual" : "Tidak sedang tayang"}</p>
+                <h2 className="font-display text-[30px] leading-none font-extrabold uppercase sm:text-4xl">
+                  {isUpcoming ? `Tayang Mulai ${releaseLabel}` : "Belum Tayang di MyVie"}
+                </h2>
+                <p className="mx-auto mt-3 mb-5 max-w-xl text-sm leading-relaxed text-muted">
+                  {isUpcoming
+                    ? "Film ini baru bisa dipesan setelah masuk daftar sedang tayang di program MyVie. Sementara itu, lihat film lain yang jadwalnya sudah tersedia."
+                    : "Film ini tidak tercantum di daftar sedang tayang MyVie, jadi tiketnya belum bisa dipesan. Pilih film lain yang masih berjadwal."}
+                </p>
+                <Link href="/#tayang" className="btn btn-primary btn-pill">
                   Film yang sedang tayang <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-            </div>
-          </section>
-        )}
+            </section>
+          )}
 
-        {trailer ? (
-          <section className="border-t border-ink" aria-labelledby="trailer-heading">
-            <div className="container-x grid gap-7 py-12 lg:grid-cols-12 lg:gap-10 lg:py-16">
-              <div className="lg:col-span-4">
-                <p className="eyebrow">Cuplikan resmi</p>
-                <h2 id="trailer-heading" className="mt-3 font-display text-4xl font-semibold leading-[0.95] tracking-[-0.03em] sm:text-5xl">
-                  Trailer <em className="font-light">{formatYear(movie.release_date)}</em>
+          {trailer ? (
+            <section id="trailer" className="mt-10 scroll-mt-24" aria-labelledby="trailer-heading">
+              <div className="section-header">
+                <h2 id="trailer-heading" className="section-title">
+                  Trailer {formatYear(movie.release_date)}
                 </h2>
-                <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-soft">
-                  Tonton cuplikan sebelum memilih jadwal. Video baru dimuat dari YouTube setelah tombol putar ditekan.
-                </p>
+                <span className="section-link pointer-events-none">Cuplikan Resmi</span>
               </div>
-              <div className="lg:col-span-8">
+              <div className="card overflow-hidden p-2.5 sm:p-3">
                 <Trailer videoKey={trailer.key} title={movie.title} />
               </div>
-            </div>
-          </section>
-        ) : null}
-      </article>
+            </section>
+          ) : null}
+        </article>
+      </div>
     </main>
   );
 }

@@ -31,20 +31,13 @@ export function CitySelect({ initialCity, className }: CitySelectProps) {
   }
 
   return (
-    <label
-      className={cn(
-        "relative inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-soft",
-        pending && "opacity-50",
-        className,
-      )}
-    >
-      <Pin className="h-3.5 w-3.5 shrink-0" />
+    <label className={cn("city-pill", pending && "opacity-60", className)}>
+      <Pin className="h-3.5 w-3.5" />
       <span className="sr-only">Kota bioskop</span>
       <select
         value={city}
         onChange={handleChange}
         disabled={pending}
-        className="cursor-pointer appearance-none bg-transparent pr-5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink outline-none"
         aria-label="Pilih kota bioskop"
       >
         {CITIES.map((option) => (
@@ -53,7 +46,7 @@ export function CitySelect({ initialCity, className }: CitySelectProps) {
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-0 h-3.5 w-3.5 text-ink-soft" />
+      <ChevronDown className="city-chevron" aria-hidden="true" />
     </label>
   );
 }

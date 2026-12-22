@@ -4,26 +4,42 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CitySelect } from "@/components/city-select";
-import { CloseIcon, MenuIcon, Search } from "@/components/icons";
+import { CalendarIcon, CloseIcon, FilmIcon, HomeIcon, MenuIcon, Search, TicketIcon } from "@/components/icons";
 import type { CityId } from "@/lib/cinemas";
 import { cn } from "@/lib/format";
 
-const DESKTOP_LINKS = [
-  { href: "/#tayang", label: "Sedang Tayang" },
-  { href: "/#segera", label: "Segera Tayang" },
-  { href: "/tiket", label: "Tiket Saya" },
-];
+const NAV_LINKS = [
+  { key: "beranda", href: "/", label: "Beranda", icon: HomeIcon },
+  { key: "tayang", href: "/#tayang", label: "Sedang Tayang", icon: FilmIcon },
+  { key: "segera", href: "/#segera", label: "Segera Tayang", icon: CalendarIcon },
+  { key: "tiket", href: "/tiket", label: "Tiket Saya", icon: TicketIcon },
+] as const;
 
-const MOBILE_LINKS = [
-  { href: "/#tayang", label: "Sedang Tayang" },
-  { href: "/#segera", label: "Segera Tayang" },
-  { href: "/cari", label: "Cari Film" },
-  { href: "/tiket", label: "Tiket Saya" },
-];
+type NavKey = (typeof NAV_LINKS)[number]["key"];
 
 export function SiteHeader({ city }: { city: CityId }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [hash, setHash] = useState("");
+
+  useEffect(() => {
+    function syncHash() {
+      setHash(window.location.hash);
+    }
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(window.scrollY > 12);
+    }
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     setOpen(false);
@@ -38,89 +54,104 @@ export function SiteHeader({ city }: { city: CityId }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open]);
 
+  function isActive(key: NavKey): boolean {
+    if (key === "tiket") return pathname.startsWith("/tiket");
+    if (key === "tayang") {
+      return hash === "#tayang" || pathname.startsWith("/film") || pathname.startsWith("/pesan");
+    }
+    if (key === "segera") return hash === "#segera";
+    return pathname === "/" && hash !== "#tayang" && hash !== "#segera";
+  }
+
+  function handleNavClick(href: string) {
+    setOpen(false);
+    if (href === "/") setHash("");
+    else if (href.startsWith("/#")) setHash(href.slice(1));
+  }
+
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-ink bg-paper/95 backdrop-blur-sm">
-      <div className="container-x flex h-16 items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="shrink-0 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.035em] text-ink"
-          aria-label="MyVie — kembali ke beranda"
-          onClick={() => setOpen(false)}
-        >
-          MyVie<span className="text-accent">.</span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Navigasi utama">
-          {DESKTOP_LINKS.map((link) => {
-            const active = link.href === "/tiket" && pathname === "/tiket";
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "font-mono text-[11px] font-medium uppercase tracking-[0.16em] transition-colors hover:text-accent",
-                  active ? "text-accent" : "text-ink",
-                )}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-2 sm:gap-4">
-          <CitySelect initialCity={city} className="hidden md:inline-flex" />
+    <header className={cn("site-header no-print", (scrolled || open) && "scrolled", open && "menu-open")}>
+      <div className="container-x">
+        <div className="header-inner">
           <Link
-            href="/cari"
-            aria-label="Cari film"
-            className={cn(
-              "hidden h-10 w-10 items-center justify-center border transition-colors md:inline-flex",
-              pathname === "/cari"
-                ? "border-ink bg-ink text-paper-light"
-                : "border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-paper-light",
-            )}
+            href="/"
+            className="brand-wordmark"
+            aria-label="MyVie — kembali ke beranda"
+            onClick={() => handleNavClick("/")}
           >
-            <Search className="h-[18px] w-[18px]" />
+            MyVie
           </Link>
-          <button
-            type="button"
-            className="inline-flex h-10 w-10 items-center justify-center border border-ink/25 text-ink transition-colors hover:border-ink md:hidden"
-            aria-expanded={open}
-            aria-controls="menu-mobile"
-            aria-label={open ? "Tutup menu" : "Buka menu"}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
 
-      {open ? (
-        <div id="menu-mobile" className="border-t border-ink bg-paper md:hidden">
-          <nav className="container-x flex flex-col py-3" aria-label="Navigasi seluler">
-            {MOBILE_LINKS.map((link, index) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="flex items-baseline justify-between gap-4 border-b border-rule py-3.5"
-              >
-                <span className="font-display text-[1.65rem] font-semibold leading-none tracking-[-0.02em] text-ink">
-                  {link.label}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </Link>
-            ))}
-            <div className="flex items-center justify-between gap-4 pt-4 pb-1">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">Kota bioskop</span>
+          <nav className="nav-pill" aria-label="Navigasi utama">
+            {NAV_LINKS.map((link) => {
+              const Icon = link.icon;
+              const active = isActive(link.key);
+              return (
+                <Link
+                  key={link.key}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn("nav-btn", active && "active")}
+                  onClick={() => handleNavClick(link.href)}
+                >
+                  <Icon />
+                  <span>{link.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="header-actions">
+            <Link
+              href="/cari"
+              aria-label="Cari film"
+              aria-current={pathname === "/cari" ? "page" : undefined}
+              className={cn("icon-btn", pathname === "/cari" && "active")}
+            >
+              <Search className="h-[18px] w-[18px]" />
+            </Link>
+            <button
+              type="button"
+              className="icon-btn mobile-menu-btn"
+              aria-expanded={open}
+              aria-controls="menu-mobile"
+              aria-label={open ? "Tutup menu" : "Buka menu"}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? <CloseIcon className="h-[18px] w-[18px]" /> : <MenuIcon className="h-[18px] w-[18px]" />}
+            </button>
+          </div>
+        </div>
+
+        {open ? (
+          <div id="menu-mobile" className="mobile-nav-drawer">
+            <nav aria-label="Navigasi seluler" className="flex flex-col gap-1.5">
+              {NAV_LINKS.map((link) => {
+                const Icon = link.icon;
+                const active = isActive(link.key);
+                return (
+                  <Link
+                    key={link.key}
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => handleNavClick(link.href)}
+                    className={cn("nav-btn", active && "active")}
+                  >
+                    <Icon />
+                    <span>{link.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="mt-1.5 flex items-center justify-between gap-4 border-t border-hairline px-2 pt-3 pb-1">
+              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-dim">
+                Kota bioskop
+              </span>
               <CitySelect initialCity={city} />
             </div>
-          </nav>
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
     </header>
   );
 }
