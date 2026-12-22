@@ -145,6 +145,7 @@ Catatan implementasi:
 ├── arsip/sinekala/             # Arsip situs lama (tidak dideploy)
 ├── .env.example                # Contoh environment variable
 ├── .vercelignore               # Mengecualikan arsip dari deploy
+├── vercel.json                 # Menetapkan framework Next.js untuk Vercel
 └── next.config.ts
 ```
 
@@ -283,6 +284,7 @@ npx vercel --prod
 
 Catatan:
 
+- `vercel.json` menetapkan `"framework": "nextjs"`. Ini diperlukan karena proyek Vercel lama dibuat sebagai situs statis (`index.html`) sehingga preset-nya masih "Other" dan mengharapkan folder output `public`. Dengan `vercel.json`, build Next.js memakai builder Next.js yang benar tanpa perlu mengubah pengaturan proyek secara manual. (Jangan menambahkan `outputDirectory` untuk proyek Next.js.)
 - `.vercelignore` mengecualikan folder `arsip/` sehingga arsip SINEKALA tidak ikut terunggah.
 - Build tidak memanggil TMDB, jadi build tetap berhasil meski key belum diatur; halaman akan menampilkan pemberitahuan pengaturan sampai key diisi.
 - Setelah mengganti nilai environment variable di Vercel, lakukan redeploy agar nilai baru berlaku.
